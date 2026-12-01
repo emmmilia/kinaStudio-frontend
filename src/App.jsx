@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react';
 import { cerrarSesion, obtenerSesion } from './api/acceso';
+import Agenda from './pages/Agenda';
 import Clientes from './pages/Clientes';
 import Login from './pages/Login';
-import Perfil from './pages/Perfil';
 import Materiales from './pages/Materiales';
+import Servicios from './pages/Servicios';
+import Perfil from './pages/Perfil';
 import RecuperarPassword from './pages/RecuperarPassword';
 import RegistroEsteticista from './pages/RegistroEsteticista';
 import RestablecerPassword from './pages/RestablecerPassword';
-import Servicios from './pages/Servicios';
 import './App.css';
 
-/** Lee el token del enlace del mail (?token=...). Vacío si no hay */
+/** Lee el token del enlace del mail (?token=...). Vacío si no hay. */
 function leerTokenDeLaUrl() {
   return new URLSearchParams(window.location.search).get('token') ?? '';
 }
@@ -18,14 +19,14 @@ function leerTokenDeLaUrl() {
 export default function App() {
   // undefined = todavía consultando al back, null = sin sesión, objeto = usuario con sesión
   const [sesion, setSesion] = useState(undefined);
-  // Pantalla que se está mostrando: 'inicio', 'perfil' o 'clientes'
+  // Pantalla que se está mostrando: 'inicio', 'agenda', 'perfil', 'clientes' o 'materiales'
   const [pantalla, setPantalla] = useState('inicio');
   // Pantalla sin sesión: 'login' o 'recuperar'
   const [pantallaPublica, setPantallaPublica] = useState('login');
   // Token del enlace de recuperación de contraseña, si el usuario llegó desde el mail
   const [tokenRecuperacion, setTokenRecuperacion] = useState(leerTokenDeLaUrl);
 
-  //al abrir o recargar la página se pregunta si ya hay una sesión iniciada
+  // Al abrir o recargar la página se pregunta si ya hay una sesión iniciada
   useEffect(() => {
     let activo = true;
     obtenerSesion()
@@ -40,7 +41,7 @@ export default function App() {
     };
   }, []);
 
-  //el token se saca de la barra de direcciones para que no quede en el historial del navegador
+  // El token se saca de la barra de direcciones para que no quede en el historial del navegador
   useEffect(() => {
     if (window.location.search) {
       window.history.replaceState({}, '', window.location.pathname);
@@ -51,7 +52,7 @@ export default function App() {
     try {
       await cerrarSesion();
     } catch {
-      //aunque falle el aviso al back se vuelve a la pantalla de login
+      // Aunque falle el aviso al back, se vuelve a la pantalla de login
     }
     setPantalla('inicio');
     setSesion(null);
@@ -81,6 +82,8 @@ export default function App() {
     );
   }
 
+  const esAdmin = sesion.rol === 'ADMINISTRADOR';
+
   return (
     <>
       <header className="barra-sesion">
@@ -88,18 +91,25 @@ export default function App() {
           <button type="button" onClick={() => setPantalla('inicio')}>
             Inicio
           </button>
+          <button type="button" onClick={() => setPantalla('agenda')}>
+            Agenda
+          </button>
           <button type="button" onClick={() => setPantalla('perfil')}>
             Mi perfil
           </button>
-          <button type="button" onClick={() => setPantalla('clientes')}>
-            Clientes
-          </button>
-          <button type="button" onClick={() => setPantalla('materiales')}>
-            Materiales
-          </button>
-          <button type="button" onClick={() => setPantalla('servicios')}>
-            Servicios
-          </button>
+          {esAdmin && (
+            <>
+              <button type="button" onClick={() => setPantalla('clientes')}>
+                Clientes
+              </button>
+              <button type="button" onClick={() => setPantalla('materiales')}>
+                Materiales
+              </button>
+              <button type="button" onClick={() => setPantalla('servicios')}>
+                Servicios
+              </button>
+            </>
+          )}
         </nav>
         <div className="usuario">
           <span>
@@ -111,17 +121,19 @@ export default function App() {
         </div>
       </header>
 
+      {pantalla === 'agenda' && <Agenda esAdmin={esAdmin} />}
+
       {pantalla === 'perfil' && <Perfil nombreUsuario={sesion.nombreUsuario} />}
 
-      {pantalla === 'materiales' && sesion.rol === 'ADMINISTRADOR' && <Materiales />}
+      {esAdmin && pantalla === 'clientes' && <Clientes />}
 
-      {pantalla === 'servicios' && sesion.rol === 'ADMINISTRADOR' && <Servicios />}
+      {esAdmin && pantalla === 'servicios' && <Servicios />}
 
-      {pantalla === 'clientes' && sesion.rol === 'ADMINISTRADOR' &&<Clientes />}
+      {esAdmin && pantalla === 'materiales' && <Materiales />}
 
-      {pantalla === 'inicio' && sesion.rol === 'ADMINISTRADOR' && <RegistroEsteticista />}
+      {pantalla === 'inicio' && esAdmin && <RegistroEsteticista />}
 
-      {pantalla === 'inicio' && sesion.rol !== 'ADMINISTRADOR' && (
+      {pantalla === 'inicio' && !esAdmin && (
         <main className="contenido">
           <p>Todavía no hay pantallas disponibles para tu rol.</p>
         </main>

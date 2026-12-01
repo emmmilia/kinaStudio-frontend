@@ -1,0 +1,271 @@
+.agenda {
+  max-width: 1000px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.agenda-encabezado,
+.agenda-navegacion {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.agenda-encabezado {
+  justify-content: space-between;
+}
+
+.agenda-fecha {
+  margin: 0 0 0 0.5rem;
+  font-size: 1.1rem;
+  text-transform: capitalize;
+}
+
+.agenda button {
+  padding: 0.5rem 0.9rem;
+  font-size: 0.95rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.agenda .boton-principal {
+  border: none;
+  background: #8a4fff;
+  color: #fff;
+}
+
+.agenda .boton-secundario {
+  border: 1px solid #8a4fff;
+  background: transparent;
+  color: #8a4fff;
+}
+
+.agenda .boton-peligro {
+  border: 1px solid #b91c1c;
+  background: transparent;
+  color: #b91c1c;
+}
+
+.agenda button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.agenda input,
+.agenda select,
+.agenda textarea {
+  padding: 0.5rem;
+  font-size: 1rem;
+  font-family: inherit;
+  border: 1px solid #999;
+  border-radius: 6px;
+}
+
+.agenda-cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 1.5rem;
+  margin-top: 1rem;
+  align-items: start;
+}
+
+@media (max-width: 760px) {
+  .agenda-cuerpo {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Grilla horaria: 60 px por hora, todo posicionado con top y height */
+.agenda-grilla {
+  position: relative;
+  border-top: 1px solid #ddd;
+  background: repeating-linear-gradient(to bottom, #ddd 0, #ddd 1px, transparent 1px, transparent 60px);
+}
+
+.agenda-calendario {
+  min-width: 0;
+}
+
+/* Nombres de las esteticistas, alineados con las columnas de la grilla */
+.agenda-cabecera {
+  display: flex;
+  margin-left: 56px;
+}
+
+.agenda-esteticista {
+  flex: 1;
+  padding: 0.4rem 0;
+  text-align: center;
+  font-weight: 600;
+  color: #8a4fff;
+}
+
+/* Un día completo mide 1440 px: se muestra en una ventana con scroll */
+.agenda-scroll {
+  max-height: 640px;
+  overflow-y: auto;
+  border-bottom: 1px solid #ddd;
+}
+
+.agenda-columnas {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 56px;
+  right: 0;
+  display: flex;
+}
+
+.agenda-columna {
+  position: relative;
+  flex: 1;
+  border-left: 1px solid #ddd;
+}
+
+.agenda-hora {
+  position: absolute;
+  left: 0;
+  width: 48px;
+  transform: translateY(-0.6em);
+  font-size: 0.8rem;
+  color: #666;
+  background: #fff;
+}
+
+.agenda .agenda-casillero {
+  position: absolute;
+  left: 0;
+  right: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.agenda .agenda-casillero:hover {
+  background: #f1eaff;
+}
+
+.agenda .agenda-turno {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.25rem 0.5rem;
+  overflow: hidden;
+  text-align: left;
+  font-size: 0.85rem;
+  border: 1px solid #bbb;
+  border-left-width: 4px;
+  background: #f3f3f3;
+  color: #333;
+}
+
+.agenda-turno.seleccionado {
+  outline: 2px solid #8a4fff;
+}
+
+/* Colores por estado, los usan el bloque del calendario y la etiqueta del detalle.
+   Los estados que no figuran acá se ven con el gris base de .agenda-turno. */
+.estado-sin-confirmar {
+  background: #fff4d6;
+  border-color: #d9a400;
+  color: #5c4500;
+}
+
+.estado-confirmado {
+  background: #e3f6e8;
+  border-color: #2f9e55;
+  color: #14532d;
+}
+
+.estado-realizado {
+  background: #e8ecf5;
+  border-color: #5b6b8c;
+  color: #2b3550;
+}
+
+.estado-no-asistio {
+  background: #fdeaea;
+  border-color: #c0392b;
+  color: #7a1f16;
+}
+
+.estado-cancelado {
+  background: #f3f3f3;
+  border-color: #aaa;
+  color: #777;
+  text-decoration: line-through;
+}
+
+.agenda-panel {
+  padding: 1rem;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+.agenda-panel h2 {
+  margin-top: 0;
+  font-size: 1.1rem;
+}
+
+.turno-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.turno-formulario label {
+  font-weight: 600;
+  margin-top: 0.4rem;
+}
+
+.turno-detalle dt {
+  font-weight: 600;
+  margin-top: 0.6rem;
+}
+
+.turno-detalle dd {
+  margin: 0;
+}
+
+.etiqueta-estado {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+.agenda-acciones {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+
+.agenda-aviso {
+  margin: 0;
+  color: #666;
+}
+
+.agenda .mensaje-ok {
+  background: #e3f6e8;
+  color: #14532d;
+}
+
+.agenda-ayuda {
+  font-size: 0.85rem;
+  color: #666;
+  margin: 0.25rem 0;
+}
+
+.agenda-casilla {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0.25rem;
+}
