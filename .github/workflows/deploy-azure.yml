@@ -1,35 +1,43 @@
 name: Deploy frontend a Azure App Service
+
 on:
-push:
-branches: [ main ]
-workflow_dispatch:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
 jobs:
-build:
-runs-on: ubuntu-latest
-steps:
-- uses: actions/checkout@v4
-- uses: actions/setup-node@v4
-with:
-node-version: '24.x'
-cache: 'npm'
-- name: Instalar dependencias
-run: npm ci
-- name: Compilar con Vite
-run: npm run build
-- uses: actions/upload-artifact@v4
-with:
-name: front
-path: dist
-deploy:
-runs-on: ubuntu-latest
-needs: build
-steps:
-- uses: actions/download-artifact@v4
-with:
-name: front
-- name: Desplegar en Azure App Service
-uses: azure/webapps-deploy@v3
-with:
-app-name: 'kinastudio-front'
-publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
-package: .
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.x'
+          cache: 'npm'
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Compilar con Vite
+        run: npm run build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: front
+          path: dist
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: front
+
+      - name: Desplegar en Azure App Service
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: 'kinastudio-front'
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: .
