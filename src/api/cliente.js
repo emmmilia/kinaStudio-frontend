@@ -1,4 +1,4 @@
-const API_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:8080').replace(/\/$/, '');
+const API_URL = (import.meta.env.VITE_API_URL).replace(/\/$/, '');
 
 //hace el fetch al back enviando la cookie de sesión, si no hay conexión lanza error
 async function pedir(ruta, opciones) {
