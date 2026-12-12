@@ -1,41 +1,51 @@
 import { useEffect, useRef, useState } from 'react';
+import { listarBloqueos } from '../api/bloqueos';
 import { esteticistasDeServicios, obtenerMiEsteticista } from '../api/esteticistas';
 import { listarServicios } from '../api/servicio';
 import { aMinutos, listarTurnos } from '../api/turnos';
 import { claseEstado, textoEstado } from './estados';
 import { aHora, fechaLarga, hoy, sumarDias } from './fechas';
+import BloqueoDetalle from './BloqueoDetalle';
+import BloqueoFormulario from './BloqueoFormulario';
 import TurnoDetalle from './TurnoDetalle';
 import TurnoFormulario from './TurnoFormulario';
 import './Agenda.css';
 
-const PX_POR_MINUTO = 1; //60 px por hora
+const PX_POR_MINUTO = 1; // 60 px por hora
 const MINUTOS_DEL_DIA = 24 * 60;
 const MINUTOS_POR_CASILLERO = 30;
-const HORA_AL_ABRIR = 8; //La grilla abre desplazada a esta hora pero se puede bajar o subir al resto
+const HORA_AL_ABRIR = 8; // La grilla abre desplazada a esta hora, pero se puede bajar o subir al resto
 
-//Un casillero cada 30 minutos, todo el día
+// Un casillero cada 30 minutos, todo el día
 const CASILLEROS = Array.from(
   { length: MINUTOS_DEL_DIA / MINUTOS_POR_CASILLERO },
   (_, i) => i * MINUTOS_POR_CASILLERO,
 );
 const HORAS = Array.from({ length: 24 }, (_, i) => i);
 
-
+/**
+ * Agenda del día: una columna por esteticista, con los turnos agendados, los horarios bloqueados y un panel para ver o crear turnos y bloqueos.
+ * El administrador agenda, cancela y bloquea la agenda de cualquiera; una esteticista ve sus propios turnos y bloquea
+ * o desbloquea solo su agenda (así lo define el back).
+  */
 export default function Agenda({ esAdmin = false }) {
   const [fecha, setFecha] = useState(hoy);
   const [turnos, setTurnos] = useState([]);
+  const [bloqueos, setBloqueos] = useState([]);
   const [esteticistas, setEsteticistas] = useState([]);
   const [servicios, setServicios] = useState([]);
-  //null, { tipo: 'nuevo', hora, esteticistaId } o { tipo: 'detalle', id }
-  //'' es todas las esteticistas, si no el id de la esteticista elegida
+  // '' = todas las esteticistas; si no, el id de la esteticista elegida (el select devuelve texto)
   const [filtroEsteticista, setFiltroEsteticista] = useState('');
+  // null, { tipo: 'nuevo', hora, esteticistaId }, { tipo: 'detalle', id }, { tipo: 'bloquear', hora, esteticistaId }
+  // o { tipo: 'bloqueo', id }
   const [panel, setPanel] = useState(null);
   const [recarga, setRecarga] = useState(0);
   const [mensajeOk, setMensajeOk] = useState('');
   const [mensajeError, setMensajeError] = useState('');
   const grillaRef = useRef(null);
 
-
+  // Los servicios y las columnas se piden una sola vez al abrir la pantalla. El administrador las arma con
+  // las esteticistas habilitadas de los servicios; una esteticista tiene solo su propia columna
   useEffect(() => {
     let activo = true;
     const carga = esAdmin
@@ -55,6 +65,7 @@ export default function Agenda({ esAdmin = false }) {
     };
   }, [esAdmin]);
 
+  // Los turnos del día se piden al abrir, al cambiar de día y cada vez que se crea o cambia uno
   useEffect(() => {
     let activo = true;
     listarTurnos(fecha, fecha)
@@ -71,7 +82,22 @@ export default function Agenda({ esAdmin = false }) {
     };
   }, [fecha, recarga]);
 
-  //Al abrir la grilla se muestra desde las 8:00
+  // Los horarios bloqueados del día se piden aparte de los turnos: si fallan, la agenda sigue mostrando los turnos
+  useEffect(() => {
+    let activo = true;
+    listarBloqueos(fecha, fecha)
+      .then((lista) => {
+        if (activo) setBloqueos(lista);
+      })
+      .catch((error) => {
+        if (activo) setMensajeError(error.message);
+      });
+    return () => {
+      activo = false;
+    };
+  }, [fecha, recarga]);
+
+  // Al abrir, la grilla se muestra desde las 8:00 en lugar de la medianoche
   useEffect(() => {
     if (grillaRef.current) {
       grillaRef.current.scrollTop = HORA_AL_ABRIR * 60 * PX_POR_MINUTO;
@@ -86,7 +112,7 @@ export default function Agenda({ esAdmin = false }) {
   }
 
   function alGuardarTurno(fechaDelTurno) {
-    //Si el turno es de otro día, la agenda salta a ese día para que se vea
+    // Si el turno es de otro día, la agenda salta a ese día para que se vea
     setFecha(fechaDelTurno);
     setRecarga((n) => n + 1);
     setPanel(null);
@@ -94,38 +120,67 @@ export default function Agenda({ esAdmin = false }) {
   }
 
   const turnosDelDia = turnos.filter((t) => t.fecha === fecha);
-  //Además de las esteticistas de los servicios, tiene columna quien tenga un turno ese día (por ejemplo, una que ya no está habilitada en ningún servicio)
+  const bloqueosDelDia = bloqueos.filter((b) => b.fecha === fecha);
+  // Además de las esteticistas de los servicios, tiene columna quien tenga un turno ese día
+  // (por ejemplo, una que ya no está habilitada en ningún servicio)
   const columnas = [...esteticistas];
-  turnosDelDia.forEach((t) => {
+  [...turnosDelDia, ...bloqueosDelDia].forEach((t) => {
     if (!columnas.some((e) => e.id === t.esteticistaId)) {
       columnas.push({ id: t.esteticistaId, nombreCompleto: t.esteticistaNombre });
     }
   });
-  //Con filtro se muestra solo la columna elegida. Si esa esteticista ya no está entre las columnas, se muestran todas
+  // Con filtro se muestra solo la columna elegida. Si esa esteticista ya no está entre las columnas, se muestran todas
   const columnasVisibles = columnas.some((e) => String(e.id) === filtroEsteticista)
-  ? columnas.filter((e) => String(e.id) === filtroEsteticista)
-  : columnas;
+    ? columnas.filter((e) => String(e.id) === filtroEsteticista)
+    : columnas;
   const turnoSeleccionado =
     panel?.tipo === 'detalle' ? turnos.find((t) => t.id === panel.id) : undefined;
+
+  const bloqueoSeleccionado =
+    panel?.tipo === 'bloqueo' ? bloqueos.find((b) => b.id === panel.id) : undefined;
 
   function abrirNuevo(hora, esteticistaId) {
     setMensajeOk('');
     setPanel({ tipo: 'nuevo', hora, esteticistaId });
   }
 
+  function abrirBloqueo() {
+    setMensajeOk('');
+    setPanel({ tipo: 'bloquear', hora: aHora(HORA_AL_ABRIR * 60), esteticistaId: columnasVisibles[0]?.id ?? null });
+  }
+
+  function alGuardarBloqueo(fechaDelBloqueo) {
+    // Igual que con un turno: si es de otro día, la agenda salta a ese día para que se vea
+    setFecha(fechaDelBloqueo);
+    setRecarga((n) => n + 1);
+    setPanel(null);
+    setMensajeOk('Horario bloqueado correctamente.');
+  }
+
+  function alQuitarBloqueo() {
+    setRecarga((n) => n + 1);
+    setPanel(null);
+    setMensajeOk('Bloqueo eliminado.');
+  }
+
   return (
     <main className="agenda">
       <div className="agenda-encabezado">
         <h1>Agenda</h1>
-        {esAdmin && (
-          <button
-            type="button"
-            className="boton-principal"
-            onClick={() => abrirNuevo(aHora(HORA_AL_ABRIR * 60), columnasVisibles[0]?.id ?? null)}
-          >
-            Nuevo turno
+        <div className="agenda-acciones-encabezado">
+          {esAdmin && (
+            <button
+              type="button"
+              className="boton-principal"
+              onClick={() => abrirNuevo(aHora(HORA_AL_ABRIR * 60), columnasVisibles[0]?.id ?? null)}
+            >
+              Nuevo turno
+            </button>
+          )}
+          <button type="button" className="boton-secundario" onClick={abrirBloqueo}>
+            Bloquear horario
           </button>
-        )}
+        </div>
       </div>
 
       <div className="agenda-navegacion">
@@ -147,12 +202,12 @@ export default function Agenda({ esAdmin = false }) {
             onChange={(e) => setFiltroEsteticista(e.target.value)}
             aria-label="Filtrar por esteticista"
           >
-          <option value="">Todas las esteticistas</option>
+            <option value="">Todas las esteticistas</option>
             {columnas.map((e) => (
               <option key={e.id} value={String(e.id)}>
-            {e.nombreCompleto}
-          </option>
-          ))}
+                {e.nombreCompleto}
+              </option>
+            ))}
           </select>
         )}
       </div>
@@ -193,6 +248,34 @@ export default function Agenda({ esAdmin = false }) {
                       />
                     ))}
 
+                    {bloqueosDelDia
+                      .filter((b) => b.esteticistaId === esteticista.id)
+                      .map((bloqueo) => {
+                        const inicio = aMinutos(bloqueo.hora);
+                        const duracionVisible = Math.min(bloqueo.duracionMin, MINUTOS_DEL_DIA - inicio);
+                        return (
+                          <button
+                            key={`bloqueo-${bloqueo.id}`}
+                            type="button"
+                            className={`agenda-bloqueo${
+                              panel?.tipo === 'bloqueo' && panel.id === bloqueo.id ? ' seleccionado' : ''
+                            }`}
+                            style={{
+                              top: inicio * PX_POR_MINUTO,
+                              height: Math.max(duracionVisible * PX_POR_MINUTO - 2, 20),
+                            }}
+                            onClick={() => {
+                              setMensajeOk('');
+                              setPanel({ tipo: 'bloqueo', id: bloqueo.id });
+                            }}
+                            aria-label={`Horario bloqueado de ${bloqueo.hora} a ${bloqueo.horaFin}`}
+                          >
+                            <strong>Bloqueado · {bloqueo.hora} a {bloqueo.horaFin}</strong>
+                            {bloqueo.motivo && <span>{bloqueo.motivo}</span>}
+                          </button>
+                        );
+                      })}
+
                     {turnosDelDia
                       .filter((t) => t.esteticistaId === esteticista.id)
                       .map((turno) => {
@@ -231,8 +314,8 @@ export default function Agenda({ esAdmin = false }) {
           {panel === null && (
             <p>
               {esAdmin
-                ? 'Elegí un horario libre para agendar o un turno para ver su información.'
-                : 'Elegí un turno para ver su información.'}
+                ? 'Elegí un horario libre para agendar, un turno o un horario bloqueado para ver su información, o bloqueá un horario.'
+                : 'Elegí un turno o un horario bloqueado para ver su información, o bloqueá un horario.'}
             </p>
           )}
 
@@ -244,8 +327,32 @@ export default function Agenda({ esAdmin = false }) {
               esteticistaInicial={panel.esteticistaId}
               servicios={servicios}
               turnos={turnos}
+              bloqueos={bloqueos}
               alGuardar={alGuardarTurno}
               alCancelar={() => setPanel(null)}
+            />
+          )}
+
+          {panel?.tipo === 'bloquear' && (
+            <BloqueoFormulario
+              key={`bloqueo-${fecha}-${panel.hora}-${panel.esteticistaId}`}
+              esAdmin={esAdmin}
+              fecha={fecha}
+              horaInicial={panel.hora}
+              esteticistas={columnas}
+              esteticistaInicial={panel.esteticistaId}
+              turnosDelDia={turnosDelDia}
+              alGuardar={alGuardarBloqueo}
+              alCancelar={() => setPanel(null)}
+            />
+          )}
+
+          {bloqueoSeleccionado && (
+            <BloqueoDetalle
+              key={bloqueoSeleccionado.id}
+              bloqueo={bloqueoSeleccionado}
+              alCambiar={alQuitarBloqueo}
+              alCerrar={() => setPanel(null)}
             />
           )}
 

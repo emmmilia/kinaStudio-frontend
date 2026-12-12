@@ -164,8 +164,34 @@
   color: #333;
 }
 
-.agenda-turno.seleccionado {
+/* Horario bloqueado: gris rayado, se dibuja sobre los casilleros para que no se pueda agendar encima */
+.agenda .agenda-bloqueo {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.25rem 0.5rem;
+  overflow: hidden;
+  text-align: left;
+  font-size: 0.85rem;
+  border: 1px solid #8a8a8a;
+  border-left-width: 4px;
+  background: repeating-linear-gradient(135deg, #ececec, #ececec 8px, #dcdcdc 8px, #dcdcdc 16px);
+  color: #444;
+}
+
+.agenda-turno.seleccionado,
+.agenda-bloqueo.seleccionado {
   outline: 2px solid #8a4fff;
+}
+
+.agenda-acciones-encabezado {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 /* Colores por estado, los usan el bloque del calendario y la etiqueta del detalle.
