@@ -61,12 +61,13 @@ function sePisan(a, b) {
 
 /**
  * De las esteticistas habilitadas para el servicio, devuelve las que están libres en ese horario.
+ * Una esteticista no está libre si tiene un turno que se pisa o un horario bloqueado (bloqueos, con la misma forma que un turno).
  * Es una ayuda para no ofrecer horarios ocupados: el que decide es el back.
  * Si la lista viene vacía no se puede agendar ese turno.
  *
- * @param {{ servicio: { esteticistasHabilitadas: Array<{ id: number }> }, turnos: Array, fecha: string, hora: string, duracionMin: number }} datos
+ * @param {{ servicio: { esteticistasHabilitadas: Array<{ id: number }> }, turnos: Array, bloqueos?: Array, fecha: string, hora: string, duracionMin: number }} datos
  */
-export function esteticistasLibres({ servicio, turnos, fecha, hora, duracionMin }) {
+export function esteticistasLibres({ servicio, turnos, bloqueos = [], fecha, hora, duracionMin }) {
   return servicio.esteticistasHabilitadas.filter(
     (esteticista) =>
       !turnos.some(
@@ -75,6 +76,9 @@ export function esteticistasLibres({ servicio, turnos, fecha, hora, duracionMin 
           t.fecha === fecha &&
           !ESTADOS_QUE_LIBERAN.includes(t.estado) &&
           sePisan(t, { hora, duracionMin }),
+      ) &&
+      !bloqueos.some(
+        (b) => b.esteticistaId === esteticista.id && b.fecha === fecha && sePisan(b, { hora, duracionMin }),
       ),
   );
 }

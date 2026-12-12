@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { listarBloqueos } from '../api/bloqueos';
 import { listarClientes } from '../api/clientes';
 import {
   HORA_LIMITE,
@@ -17,7 +18,7 @@ function soloDigitos(texto) {
  * Busca entre los clientes registrados al que tenga ese teléfono. Compara los últimos 8 dígitos
  * para que 099 123 456 y +598 99 123 456 cuenten como el mismo. Es solo una ayuda: el que
  * decide si la clienta existe es el back.
- */
+  */
 function buscarPorTelefono(clientes, telefono) {
   const digitos = soloDigitos(telefono);
   if (digitos.length < 8) return undefined;
@@ -27,15 +28,16 @@ function buscarPorTelefono(clientes, telefono) {
 /**
  * Formulario para agendar un turno. No hace falta que la clienta exista: se piden sus datos de
  * contacto y el back la crea si es nueva. Solo ofrece las esteticistas habilitadas para el
- * servicio que están libres en ese horario, y avisa si el turno terminaría después de las 23:00.
+ * servicio que están libres en ese horario (sin turnos ni horarios bloqueados), y avisa si el turno terminaría después de las 23:00.
  * alGuardar recibe la fecha del turno creado.
- */
+  */
 export default function TurnoFormulario({
   fecha,
   horaInicial,
   esteticistaInicial,
   servicios,
   turnos,
+  bloqueos = [],
   alGuardar,
   alCancelar,
 }) {
@@ -53,22 +55,22 @@ export default function TurnoFormulario({
   const [esteticistaElegida, setEsteticistaElegida] = useState(esteticistaInicial ?? null);
   const [enviando, setEnviando] = useState(false);
   const [mensajeError, setMensajeError] = useState('');
-  // Turnos de la fecha elegida en el formulario, para ofrecer solo esteticistas libres.
+  // Turnos y horarios bloqueados de la fecha elegida en el formulario, para ofrecer solo esteticistas libres.
   // Arranca con los del día que se ve en la agenda; si se elige otra fecha se piden al back.
-  const [turnosDeLaFecha, setTurnosDeLaFecha] = useState({ fecha, lista: turnos });
+  const [ocupadoDeLaFecha, setOcupadoDeLaFecha] = useState({ fecha, turnos, bloqueos });
 
   useEffect(() => {
-    if (!campos.fecha || campos.fecha === turnosDeLaFecha.fecha) return undefined;
+    if (!campos.fecha || campos.fecha === ocupadoDeLaFecha.fecha) return undefined;
     let activo = true;
-    listarTurnos(campos.fecha, campos.fecha)
-      .then((lista) => {
-        if (activo) setTurnosDeLaFecha({ fecha: campos.fecha, lista });
+    Promise.all([listarTurnos(campos.fecha, campos.fecha), listarBloqueos(campos.fecha, campos.fecha)])
+      .then(([listaTurnos, listaBloqueos]) => {
+        if (activo) setOcupadoDeLaFecha({ fecha: campos.fecha, turnos: listaTurnos, bloqueos: listaBloqueos });
       })
       .catch(() => {});
     return () => {
       activo = false;
     };
-  }, [campos.fecha, turnosDeLaFecha.fecha]);
+  }, [campos.fecha, ocupadoDeLaFecha.fecha]);
 
   // Los clientes solo sirven para avisar que la clienta ya existe; si no se pueden cargar, no pasa nada
   useEffect(() => {
@@ -85,10 +87,12 @@ export default function TurnoFormulario({
 
   const servicio = servicios.find((s) => String(s.id) === campos.servicioId);
   const duracionMin = Number(campos.duracionMin);
-  const turnosParaElegir = turnosDeLaFecha.fecha === campos.fecha ? turnosDeLaFecha.lista : [];
+  const mismaFecha = ocupadoDeLaFecha.fecha === campos.fecha;
+  const turnosParaElegir = mismaFecha ? ocupadoDeLaFecha.turnos : [];
+  const bloqueosParaElegir = mismaFecha ? ocupadoDeLaFecha.bloqueos : [];
   const libres =
     servicio && campos.fecha && campos.hora && duracionMin > 0
-      ? esteticistasLibres({ servicio, turnos: turnosParaElegir, fecha: campos.fecha, hora: campos.hora, duracionMin })
+      ? esteticistasLibres({ servicio, turnos: turnosParaElegir, bloqueos: bloqueosParaElegir, fecha: campos.fecha, hora: campos.hora, duracionMin })
       : [];
   const terminaTarde = Boolean(campos.hora) && duracionMin > 0 && aMinutos(campos.hora) + duracionMin > HORA_LIMITE_MINUTOS;
   const esteticista = libres.find((e) => e.id === esteticistaElegida) ?? libres[0];
@@ -246,7 +250,7 @@ export default function TurnoFormulario({
       <label htmlFor="esteticistaId">Esteticista</label>
       {libres.length === 0 ? (
         <p className="mensaje mensaje-error" role="alert">
-          No hay ninguna esteticista libre que haga este servicio en ese horario. Probá con otra hora o día.
+          No hay ninguna esteticista libre que haga este servicio en ese horario (con turnos o bloqueado). Probá con otra hora o día.
         </p>
       ) : (
         <select
