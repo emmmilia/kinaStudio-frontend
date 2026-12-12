@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { eliminarServicio, listarServicios } from '../api/servicio';
-import ServicioFormulario from './ServicioFormulario';
 import './Materiales.css';
 
 const formatoPrecio = new Intl.NumberFormat('es-UY', { style: 'currency', currency: 'UYU' });
@@ -15,17 +15,23 @@ function nombresDe(lista, campo) {
 }
 
 export default function Servicios() {
-  // null = todavía cargando la lista
+  const navigate = useNavigate();
+  const location = useLocation();
+  //null = todavía cargando la lista
   const [servicios, setServicios] = useState(null);
   const [errorCarga, setErrorCarga] = useState('');
   const [busqueda, setBusqueda] = useState('');
-  // null = se muestra la lista; { servicio: null } = alta; { servicio: {...} } = modificación
-  const [formulario, setFormulario] = useState(null);
-  const [mensajeOk, setMensajeOk] = useState('');
+  //si se llegó desde el formulario, trae el mensaje de éxito en el estado de la navegación
+  const [mensajeOk, setMensajeOk] = useState(location.state?.mensajeOk ?? '');
   const [mensajeError, setMensajeError] = useState('');
-  // id del servicio que está pidiendo confirmación para eliminar
+  //id del servicio que está pidiendo confirmación para eliminar
   const [confirmandoId, setConfirmandoId] = useState(null);
   const [eliminando, setEliminando] = useState(false);
+
+  //El mensaje ya se copió al estado local: se saca del historial para que no reaparezca al recargar
+  useEffect(() => {
+    if (location.state?.mensajeOk) navigate(location.pathname, { replace: true, state: null });
+  }, [location, navigate]);
 
   //lista que se carga al abrir la pantalla
   useEffect(() => {
@@ -51,13 +57,6 @@ export default function Servicios() {
     }
   }
 
-  async function alGuardar(mensaje) {
-    setFormulario(null);
-    setMensajeError('');
-    setMensajeOk(mensaje);
-    await recargar();
-  }
-
   async function alEliminar(servicio) {
     setMensajeOk('');
     setMensajeError('');
@@ -75,20 +74,7 @@ export default function Servicios() {
   }
 
   function abrirFormulario(servicio) {
-    setMensajeOk('');
-    setMensajeError('');
-    setConfirmandoId(null);
-    setFormulario({ servicio });
-  }
-
-  if (formulario) {
-    return (
-      <ServicioFormulario
-        servicio={formulario.servicio}
-        alGuardar={alGuardar}
-        alCancelar={() => setFormulario(null)}
-      />
-    );
+    navigate(servicio ? `/servicios/${servicio.id}/editar` : '/servicios/nuevo');
   }
 
   const texto = busqueda.trim().toLowerCase();

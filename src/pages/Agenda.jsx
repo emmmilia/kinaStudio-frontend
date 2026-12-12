@@ -8,36 +8,34 @@ import TurnoDetalle from './TurnoDetalle';
 import TurnoFormulario from './TurnoFormulario';
 import './Agenda.css';
 
-const PX_POR_MINUTO = 1; // 60 px por hora
+const PX_POR_MINUTO = 1; //60 px por hora
 const MINUTOS_DEL_DIA = 24 * 60;
 const MINUTOS_POR_CASILLERO = 30;
-const HORA_AL_ABRIR = 8; // La grilla abre desplazada a esta hora, pero se puede bajar o subir al resto
+const HORA_AL_ABRIR = 8; //La grilla abre desplazada a esta hora pero se puede bajar o subir al resto
 
-// Un casillero cada 30 minutos, todo el día
+//Un casillero cada 30 minutos, todo el día
 const CASILLEROS = Array.from(
   { length: MINUTOS_DEL_DIA / MINUTOS_POR_CASILLERO },
   (_, i) => i * MINUTOS_POR_CASILLERO,
 );
 const HORAS = Array.from({ length: 24 }, (_, i) => i);
 
-/**
- * Agenda del día: una columna por esteticista, con los turnos agendados y un panel para ver o crear turnos.
- * El administrador agenda y cancela; una esteticista solo ve sus propios turnos (así lo define el back).
- */
+
 export default function Agenda({ esAdmin = false }) {
   const [fecha, setFecha] = useState(hoy);
   const [turnos, setTurnos] = useState([]);
   const [esteticistas, setEsteticistas] = useState([]);
   const [servicios, setServicios] = useState([]);
-  // null, { tipo: 'nuevo', hora, esteticistaId } o { tipo: 'detalle', id }
+  //null, { tipo: 'nuevo', hora, esteticistaId } o { tipo: 'detalle', id }
+  //'' es todas las esteticistas, si no el id de la esteticista elegida
+  const [filtroEsteticista, setFiltroEsteticista] = useState('');
   const [panel, setPanel] = useState(null);
   const [recarga, setRecarga] = useState(0);
   const [mensajeOk, setMensajeOk] = useState('');
   const [mensajeError, setMensajeError] = useState('');
   const grillaRef = useRef(null);
 
-  // Los servicios y las columnas se piden una sola vez al abrir la pantalla. El administrador las arma con
-  // las esteticistas habilitadas de los servicios; una esteticista tiene solo su propia columna
+
   useEffect(() => {
     let activo = true;
     const carga = esAdmin
@@ -57,7 +55,6 @@ export default function Agenda({ esAdmin = false }) {
     };
   }, [esAdmin]);
 
-  // Los turnos del día se piden al abrir, al cambiar de día y cada vez que se crea o cambia uno
   useEffect(() => {
     let activo = true;
     listarTurnos(fecha, fecha)
@@ -74,7 +71,7 @@ export default function Agenda({ esAdmin = false }) {
     };
   }, [fecha, recarga]);
 
-  // Al abrir, la grilla se muestra desde las 8:00 en lugar de la medianoche
+  //Al abrir la grilla se muestra desde las 8:00
   useEffect(() => {
     if (grillaRef.current) {
       grillaRef.current.scrollTop = HORA_AL_ABRIR * 60 * PX_POR_MINUTO;
@@ -89,7 +86,7 @@ export default function Agenda({ esAdmin = false }) {
   }
 
   function alGuardarTurno(fechaDelTurno) {
-    // Si el turno es de otro día, la agenda salta a ese día para que se vea
+    //Si el turno es de otro día, la agenda salta a ese día para que se vea
     setFecha(fechaDelTurno);
     setRecarga((n) => n + 1);
     setPanel(null);
@@ -97,14 +94,17 @@ export default function Agenda({ esAdmin = false }) {
   }
 
   const turnosDelDia = turnos.filter((t) => t.fecha === fecha);
-  // Además de las esteticistas de los servicios, tiene columna quien tenga un turno ese día
-  // (por ejemplo, una que ya no está habilitada en ningún servicio)
+  //Además de las esteticistas de los servicios, tiene columna quien tenga un turno ese día (por ejemplo, una que ya no está habilitada en ningún servicio)
   const columnas = [...esteticistas];
   turnosDelDia.forEach((t) => {
     if (!columnas.some((e) => e.id === t.esteticistaId)) {
       columnas.push({ id: t.esteticistaId, nombreCompleto: t.esteticistaNombre });
     }
   });
+  //Con filtro se muestra solo la columna elegida. Si esa esteticista ya no está entre las columnas, se muestran todas
+  const columnasVisibles = columnas.some((e) => String(e.id) === filtroEsteticista)
+  ? columnas.filter((e) => String(e.id) === filtroEsteticista)
+  : columnas;
   const turnoSeleccionado =
     panel?.tipo === 'detalle' ? turnos.find((t) => t.id === panel.id) : undefined;
 
@@ -121,7 +121,7 @@ export default function Agenda({ esAdmin = false }) {
           <button
             type="button"
             className="boton-principal"
-            onClick={() => abrirNuevo(aHora(HORA_AL_ABRIR * 60), esteticistas[0]?.id ?? null)}
+            onClick={() => abrirNuevo(aHora(HORA_AL_ABRIR * 60), columnasVisibles[0]?.id ?? null)}
           >
             Nuevo turno
           </button>
@@ -140,6 +140,21 @@ export default function Agenda({ esAdmin = false }) {
         </button>
         <input type="date" value={fecha} onChange={(e) => irAFecha(e.target.value)} aria-label="Ir a una fecha" />
         <h2 className="agenda-fecha">{fechaLarga(fecha)}</h2>
+        {esAdmin && (
+          <select
+            className="agenda-filtro"
+            value={filtroEsteticista}
+            onChange={(e) => setFiltroEsteticista(e.target.value)}
+            aria-label="Filtrar por esteticista"
+          >
+          <option value="">Todas las esteticistas</option>
+            {columnas.map((e) => (
+              <option key={e.id} value={String(e.id)}>
+            {e.nombreCompleto}
+          </option>
+          ))}
+          </select>
+        )}
       </div>
 
       {mensajeOk && <p className="mensaje mensaje-ok" role="status">{mensajeOk}</p>}
@@ -148,7 +163,7 @@ export default function Agenda({ esAdmin = false }) {
       <div className="agenda-cuerpo">
         <div className="agenda-calendario">
           <div className="agenda-cabecera">
-            {columnas.map((e) => (
+            {columnasVisibles.map((e) => (
               <span key={e.id} className="agenda-esteticista">{e.nombreCompleto}</span>
             ))}
           </div>
@@ -162,7 +177,7 @@ export default function Agenda({ esAdmin = false }) {
               ))}
 
               <div className="agenda-columnas">
-                {columnas.map((esteticista) => (
+                {columnasVisibles.map((esteticista) => (
                   <div key={esteticista.id} className="agenda-columna">
                     {esAdmin && CASILLEROS.map((minutos) => (
                       <button

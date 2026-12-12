@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { eliminarCliente, listarClientes } from '../api/clientes';
 
-export default function ListaClientes({ alRegistrar, alModificar }) {
+export default function ListaClientes() {
+  const navigate = useNavigate();
   const [clientes, setClientes] = useState([]);
   const [mensajeOk, setMensajeOk] = useState('');
   const [mensajeError, setMensajeError] = useState('');
 
-  // Pide la lista al back; se usa al abrir la pantalla y después de eliminar un cliente
   function cargarClientes() {
     listarClientes()
       .then((lista) => setClientes(lista ?? []))
@@ -38,7 +39,7 @@ export default function ListaClientes({ alRegistrar, alModificar }) {
     <main className="clientes">
       <div className="clientes-encabezado">
         <h1>Clientes</h1>
-        <button type="button" className="boton-principal" onClick={alRegistrar}>
+        <button type="button" className="boton-principal" onClick={() => navigate('/clientes/nuevo')}>
           Registrar cliente nuevo
         </button>
       </div>
@@ -65,7 +66,7 @@ export default function ListaClientes({ alRegistrar, alModificar }) {
                 <td>{c.telefono}</td>
                 <td>{c.email}</td>
                 <td className="acciones">
-                  <button type="button" className="boton-secundario" onClick={() => alModificar(c)}>
+                  <button type="button" className="boton-secundario" onClick={() => navigate(`/clientes/${c.id}/editar`)}>
                     Modificar
                   </button>
                   <button type="button" className="boton-peligro" onClick={() => alEliminar(c)}>
