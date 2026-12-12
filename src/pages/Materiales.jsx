@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { eliminarMaterial, listarMateriales, CATEGORIAS, textoDeCategoria } from '../api/material';
-import MaterialFormulario from './MaterialFormulario';
 import './Materiales.css';
 
 const formatoPrecio = new Intl.NumberFormat('es-UY', { style: 'currency', currency: 'UYU' });
 
-/** Estado de stock de un material: sin stock, stock bajo o normal. */
+//Estado de stock de un material: sin stock, stock bajo o normal.
 function estadoDeStock(material) {
   if (material.stock === 0) return { clase: 'estado-sin', texto: 'Sin stock' };
   if (material.stock <= material.umbralMinimo) return { clase: 'estado-bajo', texto: 'Stock bajo' };
@@ -17,17 +17,23 @@ function mensajeDe(error) {
 }
 
 export default function Materiales() {
-  // null = todavía cargando la lista
+  const navigate = useNavigate();
+  const location = useLocation();
+  //null = todavía cargando la lista
   const [materiales, setMateriales] = useState(null);
   const [errorCarga, setErrorCarga] = useState('');
-  // null = se muestra la lista; { material: null } = alta; { material: {...} } = modificación
-  const [formulario, setFormulario] = useState(null);
   const [confirmandoId, setConfirmandoId] = useState(null);
   const [eliminando, setEliminando] = useState(false);
-  const [mensajeOk, setMensajeOk] = useState('');
+  // Si se llegó desde el formulario, trae el mensaje de éxito en el estado de la navegación
+  const [mensajeOk, setMensajeOk] = useState(location.state?.mensajeOk ?? '');
   const [mensajeError, setMensajeError] = useState('');
   const [busqueda, setBusqueda] = useState('');
   const [categoria, setCategoria] = useState('');
+
+  //El mensaje ya se copió al estado local: se saca del historial para que no reaparezca al recargar
+  useEffect(() => {
+    if (location.state?.mensajeOk) navigate(location.pathname, { replace: true, state: null });
+  }, [location, navigate]);
 
   //lista que se carga al abrir la pantalla
   useEffect(() => {
@@ -53,13 +59,6 @@ export default function Materiales() {
     }
   }
 
-  async function alGuardar(mensaje) {
-    setFormulario(null);
-    setMensajeError('');
-    setMensajeOk(mensaje);
-    await recargar();
-  }
-
   async function alEliminar(material) {
     setMensajeOk('');
     setMensajeError('');
@@ -77,20 +76,7 @@ export default function Materiales() {
   }
 
   function abrirFormulario(material) {
-    setMensajeOk('');
-    setMensajeError('');
-    setConfirmandoId(null);
-    setFormulario({ material });
-  }
-
-  if (formulario) {
-    return (
-      <MaterialFormulario
-        material={formulario.material}
-        alGuardar={alGuardar}
-        alCancelar={() => setFormulario(null)}
-      />
-    );
+    navigate(material ? `/materiales/${material.id}/editar` : '/materiales/nuevo');
   }
 
   const texto = busqueda.trim().toLowerCase();

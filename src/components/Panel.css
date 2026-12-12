@@ -1,0 +1,205 @@
+/* Estilos compartidos de los componentes de los paneles (admin y esteticista) */
+.panel-seccion {
+  margin-top: 1.5rem;
+}
+
+.panel-seccion > h2 {
+  margin: 0 0 0.75rem;
+  padding-left: 0.6rem;
+  border-left: 4px solid #8a4fff;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #5b2fc2;
+}
+
+.panel-grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.9rem;
+}
+
+.panel-grilla-ancha {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.9rem;
+}
+
+.panel-tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid #e3d9fb;
+  border-radius: 10px;
+  background: #faf7ff;
+}
+
+.panel-tarjeta h3 {
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+}
+
+.dato-titulo {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6b6b80;
+}
+
+.dato-valor {
+  font-size: 1.7rem;
+  line-height: 1.1;
+  font-weight: 700;
+  color: #2a1a5e;
+  font-variant-numeric: tabular-nums;
+}
+
+.dato-detalle {
+  font-size: 0.85rem;
+  color: #6b6b80;
+}
+
+/* Barras horizontales: una fila por elemento, con la barra proporcional al valor más alto */
+.barras {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.barras li {
+  display: grid;
+  grid-template-columns: minmax(90px, 140px) 1fr auto;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.55rem 0;
+  font-size: 0.9rem;
+}
+
+.barras .barra-pista {
+  height: 8px;
+  border-radius: 4px;
+  background: #ece5fb;
+  overflow: hidden;
+}
+
+.barras .barra-relleno {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: #8a4fff;
+}
+
+.barras .barra-valor {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Barra dividida en tramos (por ejemplo, ingresos por método de pago) */
+.segmentada {
+  display: flex;
+  height: 10px;
+  margin: 0.25rem 0 0.7rem;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.segmentada span {
+  display: block;
+  height: 100%;
+}
+
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: #55556a;
+}
+
+.leyenda i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 0.35rem;
+  border-radius: 2px;
+}
+
+/* Lista de cosas que requieren atención */
+.atencion {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid #e3d9fb;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.atencion li {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.7rem 1rem;
+  border-top: 1px solid #ece5fb;
+}
+
+.atencion li:first-child {
+  border-top: none;
+}
+
+.atencion .atencion-texto {
+  flex: 1;
+}
+
+.atencion .atencion-valor {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.atencion a {
+  color: #8a4fff;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.atencion a:hover {
+  text-decoration: underline;
+}
+
+.atencion .atencion-sin-enlace {
+  font-size: 0.8rem;
+  color: #9a9ab0;
+}
+
+/* Próximo turno */
+.proximo {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.proximo-principal {
+  margin: 0.15rem 0 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.proximo-secundario {
+  margin: 0.1rem 0 0;
+  font-size: 0.85rem;
+  color: #6b6b80;
+}
+
+/* Contenedor de los paneles: mismo ancho y márgenes que la agenda que va debajo */
+.panel-contenedor {
+  max-width: 1000px;
+  margin: 2rem auto 0;
+  padding: 0 1rem;
+}

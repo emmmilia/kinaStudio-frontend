@@ -34,3 +34,20 @@
   text-align: center;
   margin-top: 3rem;
 }
+
+/* Barra superior: botón del menú y logo a la izquierda */
+.barra-sesion .barra-izquierda {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.barra-sesion .boton-hamburguesa {
+  padding: 0.3rem 0.7rem;
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.logo-barra {
+  display: block;
+}
