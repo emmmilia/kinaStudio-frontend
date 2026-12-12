@@ -161,7 +161,7 @@ export default function App() {
     try {
       await cerrarSesion();
     } catch {
-      //aunque falle el aviso al back se vuelve a la pantalla de login
+      // Aunque falle el aviso al back, se vuelve a la pantalla de login
     }
     navigate('/login', { replace: true });
     setSesion(null);
