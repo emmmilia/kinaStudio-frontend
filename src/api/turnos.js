@@ -49,7 +49,23 @@ export function normalizarTurno(t) {
     telefono: t.telefonoCliente ?? '',
     mail: t.mailCliente ?? '',
     precioFinal: t.precioFinal,
+    montoPagado: Number(t.montoPagado ?? 0),
   };
+}
+
+/** Seña mínima de un turno: el 50% del precio final, redondeado hacia arriba al centavo. */
+export function seniaMinima(precioFinal) {
+  return Math.ceil(Number(precioFinal) * 50) / 100;
+}
+
+/** Cuánto falta pagar de un turno (nunca menos de 0). */
+export function montoPendiente(turno) {
+  return Math.max(Math.round((Number(turno.precioFinal) - turno.montoPagado) * 100) / 100, 0);
+}
+
+/** Inicio del turno como Date (hora local). */
+export function inicioDelTurno(turno) {
+  return new Date(`${turno.fecha}T${turno.hora}:00`);
 }
 
 /** Dos intervalos se pisan si uno empieza antes de que termine el otro. */
@@ -124,4 +140,14 @@ export function modificarTurno(id, datos) {
  */
 export function cancelarTurno(id, devolverSenia = false) {
   return putFormulario(`${RUTA}/${id}/cancelar`, { devolverSenia: String(devolverSenia) });
+}
+/**
+ * La administradora marca que la clienta no vino (solo con el turno confirmado y ya empezado).
+ * destinoSenia: 'RETENIDA' (por defecto en el back), 'DEVUELTA' o 'SALDO_A_FAVOR'.
+ *
+ * @param {number} id
+ * @param {'RETENIDA' | 'DEVUELTA' | 'SALDO_A_FAVOR'} destinoSenia
+ */
+export function marcarNoAsistio(id, destinoSenia = 'RETENIDA') {
+  return putFormulario(`${RUTA}/${id}/noasistio`, { destinoSenia });
 }
