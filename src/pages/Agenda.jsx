@@ -82,7 +82,7 @@ export default function Agenda({ esAdmin = false }) {
     };
   }, [fecha, recarga]);
 
-  // Los horarios bloqueados del día se piden aparte de los turnos: si fallan, la agenda sigue mostrando los turnos
+  //Los horarios bloqueados del día se piden aparte de los turnos: si fallan, la agenda sigue mostrando los turnos
   useEffect(() => {
     let activo = true;
     listarBloqueos(fecha, fecha)
@@ -97,7 +97,7 @@ export default function Agenda({ esAdmin = false }) {
     };
   }, [fecha, recarga]);
 
-  // Al abrir, la grilla se muestra desde las 8:00 en lugar de la medianoche
+  //Al abrir, la grilla se muestra desde las 8:00 en lugar de la medianoche
   useEffect(() => {
     if (grillaRef.current) {
       grillaRef.current.scrollTop = HORA_AL_ABRIR * 60 * PX_POR_MINUTO;
@@ -112,17 +112,15 @@ export default function Agenda({ esAdmin = false }) {
   }
 
   function alGuardarTurno(fechaDelTurno) {
-    // Si el turno es de otro día, la agenda salta a ese día para que se vea
+    //Si el turno es de otro día, la agenda salta a ese día para que se vea
     setFecha(fechaDelTurno);
     setRecarga((n) => n + 1);
     setPanel(null);
     setMensajeOk('Turno agendado correctamente.');
   }
 
-  const turnosDelDia = turnos.filter((t) => t.fecha === fecha);
+  const turnosDelDia = turnos.filter((t) => t.fecha === fecha && t.estado !== 'CANCELADO');
   const bloqueosDelDia = bloqueos.filter((b) => b.fecha === fecha);
-  // Además de las esteticistas de los servicios, tiene columna quien tenga un turno ese día
-  // (por ejemplo, una que ya no está habilitada en ningún servicio)
   const columnas = [...esteticistas];
   [...turnosDelDia, ...bloqueosDelDia].forEach((t) => {
     if (!columnas.some((e) => e.id === t.esteticistaId)) {
@@ -358,8 +356,9 @@ export default function Agenda({ esAdmin = false }) {
 
           {turnoSeleccionado && (
             <TurnoDetalle
+              key={turnoSeleccionado.id}      // línea nueva
               turno={turnoSeleccionado}
-              puedeCancelar={esAdmin}
+              esAdmin={esAdmin}               // antes: puedeCancelar={esAdmin}
               alCambiar={() => setRecarga((n) => n + 1)}
               alCerrar={() => setPanel(null)}
             />

@@ -1,7 +1,17 @@
 import { useState } from 'react';
-import { ESTADOS_EDITABLES, cancelarTurno } from '../api/turnos';
-import { claseEstado, textoDestinoSenia, textoEstado } from './estados';
+import {
+  ESTADOS_EDITABLES,
+  cancelarTurno,
+  inicioDelTurno,
+  marcarNoAsistio,
+  montoPendiente,
+  seniaMinima,
+} from '../api/turnos';
+import { METODOS_PAGO, registrarPago } from '../api/pagos';
+import { DESTINOS_NO_ASISTIO, claseEstado, textoDestinoSenia, textoEstado } from './estados';
 import { fechaLarga } from './fechas';
+
+const HORAS_PARA_DEVOLVER_SENIA = 24;
 
 /** 'yyyy-MM-ddTHH:mm:ss.SSS' → 'dd/MM HH:mm' */
 function fechaHoraCorta(texto) {
@@ -10,29 +20,98 @@ function fechaHoraCorta(texto) {
   return `${dia}/${mes} ${hora.slice(0, 5)}`;
 }
 
+function plata(monto) {
+  return `$ ${monto}`;
+}
+
+function mensajeDe(error) {
+  return error instanceof Error ? error.message : 'Ocurrió un error inesperado.';
+}
+
 /**
- * Información de un turno y, si puedeCancelar, el botón para cancelarlo.
- * Los demás cambios de estado los hace el back; acá solo se pide la cancelación y se muestra su respuesta.
+ * Información de un turno. Si esAdmin, también permite registrar la seña o el saldo, marcar que la clienta no vino
+ * y cancelar el turno. Los cambios de estado los decide el back: acá solo se piden las acciones y se muestra el resultado
+ * (la seña del 50% confirma el turno; con todo pagado y el turno ya empezado pasa a realizado).
  */
-export default function TurnoDetalle({ turno, puedeCancelar, alCambiar, alCerrar }) {
+export default function TurnoDetalle({ turno, esAdmin, alCambiar, alCerrar }) {
   const [devolverSenia, setDevolverSenia] = useState(false);
+  const [metodoPago, setMetodoPago] = useState(METODOS_PAGO[0].valor);
+  // '' = todavía no se tocó el monto: se muestra el sugerido
+  const [montoEditado, setMontoEditado] = useState('');
+  const [destinoNoAsistio, setDestinoNoAsistio] = useState(DESTINOS_NO_ASISTIO[0].valor);
   const [enviando, setEnviando] = useState(false);
+  const [mensajeOk, setMensajeOk] = useState('');
   const [mensajeError, setMensajeError] = useState('');
 
-  async function cancelar() {
+  const ahora = new Date();
+  const inicio = inicioDelTurno(turno);
+  const yaEmpezo = inicio <= ahora;
+  const precio = Number(turno.precioFinal);
+  const pendiente = montoPendiente(turno);
+  const tienePrecio = turno.precioFinal != null;
+
+  // La seña se paga con el turno sin confirmar y el saldo con el turno confirmado
+  const tipoPago = turno.estado === 'SIN_CONFIRMAR' ? 'SENA' : turno.estado === 'CONFIRMADO' ? 'SALDO' : null;
+  const seniaVencida =
+    tipoPago === 'SENA' && turno.fechaVencimientoSenia != null && new Date(turno.fechaVencimientoSenia) < ahora;
+  const sePuedePagar = esAdmin && tienePrecio && tipoPago !== null && pendiente > 0 && !seniaVencida;
+  const montoSugerido = tipoPago === 'SENA' ? Math.max(seniaMinima(precio) - turno.montoPagado, 0) : pendiente;
+  const monto = montoEditado !== '' ? montoEditado : String(montoSugerido);
+
+  const sePuedeMarcarNoAsistio = esAdmin && turno.estado === 'CONFIRMADO' && yaEmpezo && pendiente > 0;
+  const sePuedeCancelar = esAdmin && ESTADOS_EDITABLES.includes(turno.estado);
+  const tieneSenia = turno.montoPagado > 0;
+  const conAnticipacion = inicio - ahora > HORAS_PARA_DEVOLVER_SENIA * 60 * 60 * 1000;
+  const sePuedeDevolverSenia = tieneSenia && conAnticipacion;
+
+  async function ejecutar(accion, mensajeExito) {
+    setMensajeOk('');
     setMensajeError('');
     setEnviando(true);
     try {
-      await cancelarTurno(turno.id, devolverSenia);
+      await accion();
+      setMensajeOk(mensajeExito);
       alCambiar();
     } catch (error) {
-      setMensajeError(error instanceof Error ? error.message : 'Ocurrió un error inesperado.');
+      setMensajeError(mensajeDe(error));
     } finally {
       setEnviando(false);
     }
   }
 
-  const sePuedeCancelar = puedeCancelar && ESTADOS_EDITABLES.includes(turno.estado);
+  function mensajeDelPago(montoPagado) {
+    if (tipoPago === 'SENA') return 'Seña registrada: el turno quedó confirmado.';
+    if (montoPagado < pendiente) return 'Saldo registrado.';
+    return yaEmpezo
+      ? 'Saldo registrado: el turno quedó realizado.'
+      : 'Saldo registrado: el turno está pagado por completo y pasa a realizado cuando llegue su hora.';
+  }
+
+  async function pagar(evento) {
+    evento.preventDefault();
+    const montoPagado = Number(monto);
+    if (!(montoPagado > 0)) {
+      setMensajeOk('');
+      setMensajeError('El monto tiene que ser mayor a cero.');
+      return;
+    }
+    await ejecutar(async () => {
+      await registrarPago({ idTurno: turno.id, metodoPago, monto: montoPagado, tipo: tipoPago });
+      setMontoEditado('');
+    }, mensajeDelPago(montoPagado));
+  }
+
+  function noAsistio() {
+    const confirmado = window.confirm(
+      `¿Marcar que ${turno.clienteNombre} no asistió? ${textoDestinoSenia(destinoNoAsistio)}. Esta acción no se puede deshacer.`,
+    );
+    if (!confirmado) return;
+    ejecutar(() => marcarNoAsistio(turno.id, destinoNoAsistio), 'Turno marcado como no asistió.');
+  }
+
+  function cancelar() {
+    ejecutar(() => cancelarTurno(turno.id, sePuedeDevolverSenia && devolverSenia), 'Turno cancelado.');
+  }
 
   return (
     <section className="turno-detalle">
@@ -78,40 +157,127 @@ export default function TurnoDetalle({ turno, puedeCancelar, alCambiar, alCerrar
             <dd>{textoDestinoSenia(turno.destinoSenia)}</dd>
           </>
         )}
-        {turno.precioFinal != null && (
+        {tienePrecio && (
           <>
             <dt>Precio</dt>
-            <dd>$ {turno.precioFinal}</dd>
+            <dd>{plata(turno.precioFinal)}</dd>
+          </>
+        )}
+        {esAdmin && tienePrecio && (
+          <>
+            <dt>Pagado</dt>
+            <dd>{plata(turno.montoPagado)}</dd>
+            {['SIN_CONFIRMAR', 'CONFIRMADO'].includes(turno.estado) && (
+              <>
+                <dt>Falta pagar</dt>
+                <dd>{plata(pendiente)}</dd>
+              </>
+            )}
           </>
         )}
       </dl>
 
-      {sePuedeCancelar && (
-        <>
-          <label className="agenda-casilla" htmlFor="devolverSenia">
-            <input
-              id="devolverSenia"
-              type="checkbox"
-              checked={devolverSenia}
-              onChange={(evento) => setDevolverSenia(evento.target.checked)}
-            />
-            Se le devolvió la seña a la clienta
-          </label>
-          <p className="agenda-ayuda">
-            Solo si el turno tiene seña y se cancela con más de 24 horas. Si no se marca, la seña queda como saldo
-            a favor; con menos de 24 horas queda retenida.
-          </p>
-        </>
-      )}
-
+      {mensajeOk && <p className="mensaje mensaje-ok" role="status">{mensajeOk}</p>}
       {mensajeError && <p className="mensaje mensaje-error" role="alert">{mensajeError}</p>}
 
+      {esAdmin && seniaVencida && (
+        <p className="agenda-ayuda">
+          El plazo para pagar la seña venció: ya no se puede registrar y el turno se borra solo.
+        </p>
+      )}
+
+      {sePuedePagar && (
+        <form className="turno-formulario agenda-seccion" onSubmit={pagar}>
+          <h3>{tipoPago === 'SENA' ? 'Registrar seña' : 'Registrar saldo'}</h3>
+
+          <label htmlFor="metodoPago">Método de pago</label>
+          <select id="metodoPago" value={metodoPago} onChange={(evento) => setMetodoPago(evento.target.value)}>
+            {METODOS_PAGO.map((metodo) => (
+              <option key={metodo.valor} value={metodo.valor}>{metodo.texto}</option>
+            ))}
+          </select>
+
+          <label htmlFor="montoPago">Monto</label>
+          <input
+            id="montoPago"
+            type="number"
+            min="0.01"
+            max={pendiente}
+            step="0.01"
+            value={monto}
+            onChange={(evento) => setMontoEditado(evento.target.value)}
+            required
+          />
+          <p className="agenda-ayuda">
+            {tipoPago === 'SENA'
+              ? `La seña mínima es el 50% del precio (${plata(seniaMinima(precio))}); con eso el turno queda confirmado.`
+              : `Con el saldo completo (${plata(pendiente)}) el turno está pagado por completo.`}
+          </p>
+
+          <div className="agenda-acciones">
+            <button type="submit" className="boton-principal" disabled={enviando}>
+              {enviando ? 'Registrando…' : tipoPago === 'SENA' ? 'Registrar seña' : 'Registrar saldo'}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {esAdmin && turno.estado === 'CONFIRMADO' && yaEmpezo && pendiente === 0 && (
+        <p className="agenda-ayuda">
+          El turno está pagado por completo: pasa a realizado en la próxima revisión automática (cada hora).
+        </p>
+      )}
+
+      {sePuedeMarcarNoAsistio && (
+        <div className="turno-formulario agenda-seccion">
+          <h3>La clienta no asistió</h3>
+          <label htmlFor="destinoNoAsistio">Qué pasa con la seña</label>
+          <select
+            id="destinoNoAsistio"
+            value={destinoNoAsistio}
+            onChange={(evento) => setDestinoNoAsistio(evento.target.value)}
+          >
+            {DESTINOS_NO_ASISTIO.map((destino) => (
+              <option key={destino.valor} value={destino.valor}>{destino.texto}</option>
+            ))}
+          </select>
+          <div className="agenda-acciones">
+            <button type="button" className="boton-peligro" disabled={enviando} onClick={noAsistio}>
+              Marcar como no asistió
+            </button>
+          </div>
+        </div>
+      )}
+
+      {sePuedeCancelar && (
+        <div className="agenda-seccion">
+          {sePuedeDevolverSenia && (
+            <label className="agenda-casilla" htmlFor="devolverSenia">
+              <input
+                id="devolverSenia"
+                type="checkbox"
+                checked={devolverSenia}
+                onChange={(evento) => setDevolverSenia(evento.target.checked)}
+              />
+              Se le devolvió la seña a la clienta
+            </label>
+          )}
+          {tieneSenia && (
+            <p className="agenda-ayuda">
+              {sePuedeDevolverSenia
+                ? 'Se cancela con más de 24 horas: si no se marca, la seña pasa a saldo a favor de la clienta.'
+                : 'Se cancela con menos de 24 horas: la seña queda retenida.'}
+            </p>
+          )}
+          <div className="agenda-acciones">
+            <button type="button" className="boton-peligro" disabled={enviando} onClick={cancelar}>
+              Cancelar turno
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="agenda-acciones">
-        {sePuedeCancelar && (
-          <button type="button" className="boton-peligro" disabled={enviando} onClick={cancelar}>
-            Cancelar turno
-          </button>
-        )}
         <button type="button" className="boton-secundario" onClick={alCerrar}>
           Cerrar
         </button>

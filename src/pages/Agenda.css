@@ -302,3 +302,39 @@
   border: 1px solid #8a4fff;
   border-radius: 6px;
 }
+/* Bloques de acciones del detalle de un turno (pagos, inasistencia, cancelación) */
+.turno-detalle .agenda-seccion {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #ddd;
+}
+
+.turno-detalle h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+/* Colores por estado en el calendario (más específicos que .agenda .agenda-turno) */
+.agenda .agenda-turno.estado-sin-confirmar {
+  background: #fff4d6;
+  border-color: #d9a400;
+  color: #5c4500;
+}
+
+.agenda .agenda-turno.estado-confirmado {
+  background: #e3f6e8;
+  border-color: #2f9e55;
+  color: #14532d;
+}
+
+.agenda .agenda-turno.estado-realizado {
+  background: #e8ecf5;
+  border-color: #5b6b8c;
+  color: #2b3550;
+}
+
+.agenda .agenda-turno.estado-no-asistio {
+  background: #fdeaea;
+  border-color: #c0392b;
+  color: #7a1f16;
+}
