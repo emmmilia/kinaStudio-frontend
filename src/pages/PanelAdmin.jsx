@@ -10,7 +10,6 @@ import TarjetaDato from '../components/TarjetaDato';
 import TarjetaHoy from '../components/TarjetaHoy';
 import { useCarga } from '../hooks/useCarga';
 import '../components/Panel.css';
-import Agenda from './Agenda';
 import { hoy, sumarDias } from './fechas';
 import { contarSinConfirmar } from './resumenDeHoy';
 
@@ -134,7 +133,6 @@ export default function PanelAdmin() {
           </>
         )}
       </main>
-      <Agenda esAdmin />
     </>
   );
 }

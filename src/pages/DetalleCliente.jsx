@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { obtenerCliente } from '../api/clientes';
+import { textoMetodoPago } from '../api/pagos';
+import { claseEstado, textoDestinoSenia, textoEstado } from './estados';
 
 const formatoPlata = new Intl.NumberFormat('es-UY', { style: 'currency', currency: 'UYU' });
 
@@ -8,6 +10,63 @@ const formatoPlata = new Intl.NumberFormat('es-UY', { style: 'currency', currenc
  * Panel con toda la información de un cliente, incluido el saldo a favor (RF.13).
  * Se abre desde el botón "Ver" de la lista de clientes: /clientes/:id
  */
+
+/** '2026-12-26' → '26/12/2026' */
+function fechaCorta(texto) {
+  const [anio, mes, dia] = texto.split('-');
+  return `${dia}/${mes}/${anio}`;
+}
+
+/** '14:30:00' → '14:30' */
+function horaCorta(texto) {
+  return texto ? texto.slice(0, 5) : '';
+}
+
+/** Historial de turnos de la clienta en forma de árbol: cada turno se despliega con sus datos. */
+function HistorialTurnos({ turnos }) {
+  if (!turnos || turnos.length === 0) {
+    return <p className="historial-vacio">Todavía no tiene turnos.</p>;
+  }
+
+  return (
+    <ul className="historial-turnos">
+      {turnos.map((turno) => (
+        <li key={turno.id}>
+          <details>
+            <summary>
+              <span className="historial-servicio">{turno.nombreServicio}</span>
+              <span className="historial-fecha">{fechaCorta(turno.fecha)}</span>
+              <span className={`etiqueta-estado ${claseEstado(turno.estado)}`}>{textoEstado(turno.estado)}</span>
+            </summary>
+            <dl>
+              <dt>Horario</dt>
+              <dd>{horaCorta(turno.hora)} a {horaCorta(turno.horaFin)}</dd>
+              <dt>Esteticista</dt>
+              <dd>{turno.nombreEsteticista}</dd>
+              <dt>Precio</dt>
+              <dd>{formatoPlata.format(Number(turno.precioFinal ?? 0))}</dd>
+              <dt>Pagado</dt>
+              <dd>{formatoPlata.format(Number(turno.montoPagado ?? 0))}</dd>
+              {turno.metodoPago && (
+                <>
+                  <dt>Método de pago</dt>
+                  <dd>{textoMetodoPago(turno.metodoPago)}</dd>
+                </>
+              )}
+              {turno.destinoSenia && (
+                <>
+                  <dt>Seña</dt>
+                  <dd>{textoDestinoSenia(turno.destinoSenia)}</dd>
+                </>
+              )}
+            </dl>
+          </details>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default function DetalleCliente() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -53,7 +112,8 @@ export default function DetalleCliente() {
   const saldo = Number(cliente.saldoAFavor ?? 0);
 
   return (
-    <main className="clientes">
+  <main className="clientes clientes-ancho">
+    <div className="cliente-paneles">
       <section className="cliente-detalle">
         <h1>{cliente.nombreCompleto}</h1>
 
@@ -80,6 +140,12 @@ export default function DetalleCliente() {
           </button>
         </div>
       </section>
-    </main>
-  );
+
+      <section className="cliente-detalle cliente-historial">
+        <h2>Historial de turnos</h2>
+        <HistorialTurnos turnos={cliente.turnos} />
+      </section>
+    </div>
+  </main>
+);
 }
