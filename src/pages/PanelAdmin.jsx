@@ -134,7 +134,6 @@ export default function PanelAdmin() {
           </>
         )}
       </main>
-      <Agenda esAdmin />
     </>
   );
 }

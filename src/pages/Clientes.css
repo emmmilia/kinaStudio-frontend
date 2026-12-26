@@ -155,3 +155,101 @@
   margin: 0;
   white-space: pre-wrap;
 }
+
+/* Panel del cliente: datos a la izquierda, historial a la derecha */
+.clientes-ancho {
+  max-width: 1100px;
+}
+
+.cliente-paneles {
+  display: grid;
+  grid-template-columns: minmax(280px, 2fr) 3fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.cliente-paneles .cliente-detalle {
+  max-width: none;
+}
+
+/* En pantallas chicas, una card abajo de la otra */
+@media (max-width: 800px) {
+  .cliente-paneles {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Historial de turnos */
+.cliente-historial h2 {
+  margin: 0 0 1rem;
+  font-size: 1.2rem;
+}
+
+.historial-turnos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.historial-turnos details {
+  border: 1px solid #eee5ff;
+  border-radius: 8px;
+  background: #fcfaff;
+}
+
+.historial-turnos details[open] {
+  border-color: #d6c4ff;
+}
+
+.historial-turnos summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.9rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+/* Sacamos el triangulito de siempre y ponemos una flecha a la derecha */
+.historial-turnos summary::-webkit-details-marker {
+  display: none;
+}
+
+.historial-turnos summary::after {
+  content: '▾';
+  color: #8a4fff;
+  transition: transform 0.2s;
+}
+
+.historial-turnos details[open] summary::after {
+  transform: rotate(180deg);
+}
+
+.historial-servicio {
+  font-weight: 600;
+}
+
+.historial-fecha {
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.historial-turnos .etiqueta-estado {
+  margin-left: auto;
+}
+
+.historial-turnos dl {
+  margin: 0;
+  padding: 0.6rem 0.9rem 0.8rem;
+  border-top: 1px dashed #e3d6ff;
+  font-size: 0.95rem;
+}
+
+.historial-vacio {
+  color: #777;
+}
