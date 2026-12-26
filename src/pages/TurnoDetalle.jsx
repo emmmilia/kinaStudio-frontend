@@ -7,9 +7,9 @@ import {
   montoPendiente,
   seniaMinima,
 } from '../api/turnos';
-import { METODOS_PAGO, registrarPago } from '../api/pagos';
 import { DESTINOS_NO_ASISTIO, claseEstado, textoDestinoSenia, textoEstado } from './estados';
 import { fechaLarga } from './fechas';
+import { METODOS_PAGO, registrarPago, textoMetodoPago } from '../api/pagos';
 
 const HORAS_PARA_DEVOLVER_SENIA = 24;
 
@@ -167,10 +167,10 @@ export default function TurnoDetalle({ turno, esAdmin, alCambiar, alCerrar }) {
           <>
             <dt>Pagado</dt>
             <dd>{plata(turno.montoPagado)}</dd>
-            {['SIN_CONFIRMAR', 'CONFIRMADO'].includes(turno.estado) && (
+            {turno.metodoPago && (
               <>
-                <dt>Falta pagar</dt>
-                <dd>{plata(pendiente)}</dd>
+                <dt>Método de pago</dt>
+                <dd>{textoMetodoPago(turno.metodoPago)}</dd>
               </>
             )}
           </>

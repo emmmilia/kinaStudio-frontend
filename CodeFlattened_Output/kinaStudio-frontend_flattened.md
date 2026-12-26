@@ -1,9 +1,9 @@
 Repository Summary:
-Files analyzed: 65
-Directories scanned: 649
-Total size: 166.27 KB (170257 bytes)
-Estimated tokens: 42564
-Processing time: 2.05 seconds
+Files analyzed: 66
+Directories scanned: 694
+Total size: 180.78 KB (185122 bytes)
+Estimated tokens: 46280
+Processing time: 2.10 seconds
 
 
 ## Table of Contents
@@ -12,32 +12,31 @@ Processing time: 2.05 seconds
 - [Directory Structure](#directory-structure)
 - [Files Content](#files-content)
   - Files By Category:
-    - Configuration (4 files):
-      - [.gitignore](#_gitignore) - 2 bytes
+    - Configuration (3 files):
       - [.gitignore](#_gitignore) - 313 bytes
       - [package.json](#package_json) - 679 bytes
-      - [vite.config.js](#vite_config_js) - 168 bytes
+      - [vite.config.js](#vite_config_js) - 161 bytes
     - Documentation (2 files):
-      - [CONVENCIONES.md](#CONVENCIONES_md) - 3.1 KB
-      - [README.md](#README_md) - 3.5 KB
-    - JavaScript/TypeScript (47 files):
+      - [CONVENCIONES.md](#CONVENCIONES_md) - 3.0 KB
+      - [README.md](#README_md) - 3.4 KB
+    - JavaScript/TypeScript (49 files):
       - [acceso.js](#acceso_js) - 1.4 KB
       - [Agenda.jsx](#Agenda_jsx) - 14.8 KB
-      - [App.jsx](#App_jsx) - 7.3 KB
+      - [App.jsx](#App_jsx) - 7.4 KB
       - [BarraSegmentada.jsx](#BarraSegmentada_jsx) - 1.2 KB
       - [BarrasHorizontales.jsx](#BarrasHorizontales_jsx) - 1.1 KB
       - [BloqueoDetalle.jsx](#BloqueoDetalle_jsx) - 1.7 KB
       - [BloqueoFormulario.jsx](#BloqueoFormulario_jsx) - 5.3 KB
       - [bloqueos.js](#bloqueos_js) - 2.2 KB
       - [cliente.js](#cliente_js) - 3.0 KB
-      - [clientes.js](#clientes_js) - 1003 bytes
-      - [and 37 more JavaScript/TypeScript files...]
+      - [clientes.js](#clientes_js) - 1.8 KB
+      - [and 39 more JavaScript/TypeScript files...]
     - Web (12 files):
-      - [Agenda.css](#Agenda_css) - 5.3 KB
+      - [Agenda.css](#Agenda_css) - 6.1 KB
       - [App.css](#App_css) - 933 bytes
-      - [Clientes.css](#Clientes_css) - 1.7 KB
-      - [index.css](#index_css) - 125 bytes
-      - [index.html](#index_html) - 384 bytes
+      - [Clientes.css](#Clientes_css) - 2.6 KB
+      - [index.css](#index_css) - 117 bytes
+      - [index.html](#index_html) - 371 bytes
       - [Login.css](#Login_css) - 1021 bytes
       - [Materiales.css](#Materiales_css) - 2.9 KB
       - [MenuLateral.css](#MenuLateral_css) - 1.6 KB
@@ -52,18 +51,14 @@ Processing time: 2.05 seconds
 ## Project Summary <a id="project-summary"></a>
 
 # Project Digest: kinaStudio-frontend
-Generated on: Thu Dec 17 2026 20:11:28 GMT-0300 (Uruguay Standard Time)
-Source: c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend
-Project Directory: c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend
+Generated on: Sat Dec 26 2026 17:13:15 GMT-0300 (Uruguay Standard Time)
+Source: c:\Users\emili\Documents\GitHub\kinaStudio-frontend
+Project Directory: c:\Users\emili\Documents\GitHub\kinaStudio-frontend
 
 # Directory Structure
 [DIR] .
   [DIR] .git
   [DIR] .github
-    [DIR] modernize
-      [DIR] .runtime
-        [DIR] agent-hooks
-          [FILE] .gitignore
     [DIR] workflows
   [FILE] .gitignore
   [DIR] .vscode
@@ -83,6 +78,7 @@ Project Directory: c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend
       [FILE] esteticistas.js
       [FILE] listas.js
       [FILE] material.js
+      [FILE] pagos.js
       [FILE] resumen.js
       [FILE] servicio.js
       [FILE] turnos.js
@@ -111,6 +107,7 @@ Project Directory: c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend
       [FILE] BloqueoFormulario.jsx
       [FILE] Clientes.css
       [FILE] Clientes.jsx
+      [FILE] DetalleCliente.jsx
       [FILE] estados.js
       [FILE] fechas.js
       [FILE] FormularioCliente.jsx
@@ -141,6 +138,858 @@ Project Directory: c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend
 
 # Files Content
 
+## src\pages\DetalleCliente.jsx <a id="DetalleCliente_jsx"></a> 🔄 **[RECENTLY MODIFIED]**
+
+### Dependencies
+
+- `react`
+- `react-router-dom`
+- `../api/clientes`
+
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { obtenerCliente } from '../api/clientes';
+
+const formatoPlata = new Intl.NumberFormat('es-UY', { style: 'currency', currency: 'UYU' });
+
+/**
+ * Panel con toda la información de un cliente, incluido el saldo a favor (RF.13).
+ * Se abre desde el botón "Ver" de la lista de clientes: /clientes/:id
+ * /
+export default function DetalleCliente() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  // undefined = cargando, null = no existe
+  const [cliente, setCliente] = useState(undefined);
+  const [errorCarga, setErrorCarga] = useState('');
+
+  useEffect(() => {
+    let activo = true;
+    obtenerCliente(id)
+      .then((datos) => {
+        if (activo) setCliente(datos);
+      })
+      .catch((error) => {
+        if (activo) setErrorCarga(error instanceof Error ? error.message : 'Ocurrió un error inesperado.');
+      });
+    return () => {
+      activo = false;
+    };
+  }, [id]);
+
+  if (errorCarga) {
+    return (
+      <main className="clientes">
+        <p className="mensaje mensaje-error" role="alert">{errorCarga}</p>
+        <Link to="/clientes">← Volver a la lista</Link>
+      </main>
+    );
+  }
+
+  if (cliente === undefined) return <p className="cargando">Cargando…</p>;
+
+  if (cliente === null) {
+    return (
+      <main className="clientes">
+        <p>No se encontró el cliente.</p>
+        <Link to="/clientes">← Volver a la lista</Link>
+      </main>
+    );
+  }
+
+  // saldoAFavor llega como número (BigDecimal en el back); si viene vacío se toma 0
+  const saldo = Number(cliente.saldoAFavor ?? 0);
+
+  return (
+    <main className="clientes">
+      <section className="cliente-detalle">
+        <h1>{cliente.nombreCompleto}</h1>
+
+        <div className={saldo > 0 ? 'cliente-saldo cliente-saldo-positivo' : 'cliente-saldo'}>
+          <span>Saldo a favor</span>
+          <strong>{formatoPlata.format(saldo)}</strong>
+        </div>
+
+        <dl>
+          <dt>Teléfono</dt>
+          <dd>{cliente.telefono || '—'}</dd>
+          <dt>Mail</dt>
+          <dd>{cliente.email || '—'}</dd>
+          <dt>Notas</dt>
+          <dd>{cliente.notas || 'Sin notas'}</dd>
+        </dl>
+
+        <div className="acciones">
+          <button type="button" className="boton-principal" onClick={() => navigate(`/clientes/${cliente.id}/editar`)}>
+            Modificar
+          </button>
+          <button type="button" className="boton-secundario" onClick={() => navigate('/clientes')}>
+            Volver a la lista
+          </button>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+## src\pages\ListaClientes.jsx <a id="ListaClientes_jsx"></a> 🔄 **[RECENTLY MODIFIED]**
+
+### Dependencies
+
+- `react`
+- `react-router-dom`
+- `../api/clientes`
+
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { eliminarCliente, listarClientes } from '../api/clientes';
+
+export default function ListaClientes() {
+  const navigate = useNavigate();
+  const [clientes, setClientes] = useState([]);
+  const [mensajeOk, setMensajeOk] = useState('');
+  const [mensajeError, setMensajeError] = useState('');
+
+  function cargarClientes() {
+    listarClientes()
+      .then((lista) => setClientes(lista ?? []))
+      .catch((error) => setMensajeError(error.message));
+  }
+
+  useEffect(() => {
+    cargarClientes();
+  }, []);
+
+  async function alEliminar(cliente) {
+    const confirmado = window.confirm(
+      `¿Estás segura de que querés eliminar a "${cliente.nombreCompleto}"? Esta acción no se puede deshacer.`,
+    );
+    if (!confirmado) return;
+
+    setMensajeOk('');
+    setMensajeError('');
+    try {
+      await eliminarCliente(cliente.id);
+      setMensajeOk(`Cliente "${cliente.nombreCompleto}" eliminado.`);
+      cargarClientes();
+    } catch (error) {
+      setMensajeError(error instanceof Error ? error.message : 'Ocurrió un error inesperado.');
+    }
+  }
+
+  return (
+    <main className="clientes">
+      <div className="clientes-encabezado">
+        <h1>Clientes</h1>
+        <button type="button" className="boton-principal" onClick={() => navigate('/clientes/nuevo')}>
+          Registrar cliente nuevo
+        </button>
+      </div>
+
+      {mensajeOk && <p className="mensaje mensaje-ok" role="status">{mensajeOk}</p>}
+      {mensajeError && <p className="mensaje mensaje-error" role="alert">{mensajeError}</p>}
+
+      {clientes.length === 0 && !mensajeError && <p>Todavía no hay clientes.</p>}
+
+      {clientes.length > 0 && (
+        <table>
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Teléfono</th>
+              <th>Mail</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {clientes.map((c) => (
+              <tr key={c.id}>
+                <td>{c.nombreCompleto}</td>
+                <td>{c.telefono}</td>
+                <td>{c.email}</td>
+                <td className="acciones">
+                  <button type="button" className="boton-principal" onClick={() => navigate(`/clientes/${c.id}`)}>
+                    Ver
+                  </button>
+                  <button type="button" className="boton-secundario" onClick={() => navigate(`/clientes/${c.id}/editar`)}>
+                    Modificar
+                  </button>
+                  <button type="button" className="boton-peligro" onClick={() => alEliminar(c)}>
+                    Eliminar
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </main>
+  );
+}
+
+## src\App.jsx <a id="App_jsx"></a> 🔄 **[RECENTLY MODIFIED]**
+
+### Dependencies
+
+- `react`
+- `./api/acceso`
+- `./pages/Agenda`
+- `./pages/Clientes`
+- `./pages/ListaClientes`
+- `./pages/ModificarCliente`
+- `./pages/RegistroCliente`
+- `./pages/Login`
+- `./pages/Materiales`
+- `./pages/MaterialRuta`
+- `./pages/Servicios`
+- `./pages/ServicioRuta`
+- `./pages/PanelAdmin`
+- `./pages/PanelEsteticista`
+- `./pages/Perfil`
+- `./pages/RecuperarPassword`
+- `./pages/RegistroEsteticista`
+- `./pages/RestablecerPassword`
+- `./components/Logo`
+- `./components/MenuLateral`
+- `./pages/DetalleCliente`
+- `./App.css`
+
+import { useCallback, useEffect, useState } from 'react';
+import {
+  Link,
+  Navigate,
+  NavLink,
+  Outlet,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from 'react-router-dom';
+import { cerrarSesion, obtenerSesion } from './api/acceso';
+import Agenda from './pages/Agenda';
+import Clientes from './pages/Clientes';
+import ListaClientes from './pages/ListaClientes';
+import ModificarCliente from './pages/ModificarCliente';
+import RegistroCliente from './pages/RegistroCliente';
+import Login from './pages/Login';
+import Materiales from './pages/Materiales';
+import MaterialRuta from './pages/MaterialRuta';
+import Servicios from './pages/Servicios';
+import ServicioRuta from './pages/ServicioRuta';
+import PanelAdmin from './pages/PanelAdmin';
+import PanelEsteticista from './pages/PanelEsteticista';
+import Perfil from './pages/Perfil';
+import RecuperarPassword from './pages/RecuperarPassword';
+import RegistroEsteticista from './pages/RegistroEsteticista';
+import RestablecerPassword from './pages/RestablecerPassword';
+import Logo from './components/Logo';
+import MenuLateral from './components/MenuLateral';
+import './App.css';
+import DetalleCliente from './pages/DetalleCliente';
+
+/*
+Ruta del enlace del mail de recuperación: /restablecer?token=...
+ El token se guarda en el estado y se saca de la barra de direcciones para que no quede en el historial.
+ */
+function RutaRestablecer() {
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const [token] = useState(() => params.get('token') ?? '');
+
+  useEffect(() => {
+    if (params.has('token')) navigate('/restablecer', { replace: true });
+  }, [params, navigate]);
+
+  if (!token) return <Navigate to="/login" replace />;
+  return <RestablecerPassword token={token} alTerminar={() => navigate('/login', { replace: true })} />;
+}
+
+function RutaRecuperar() {
+  const navigate = useNavigate();
+  return <RecuperarPassword alVolver={() => navigate('/login')} />;
+}
+
+//Cualquier ruta sin sesión: si trae ?token= (enlace del mail) va a restablecer, si no al login
+function RedirigirSinSesion() {
+  const location = useLocation();
+  const token = new URLSearchParams(location.search).get('token');
+  if (token) {
+    return <Navigate to={`/restablecer?token=${encodeURIComponent(token)}`} replace />;
+  }
+  return <Navigate to="/login" replace state={{ from: location }} />;
+}
+
+//Pantallas para administradior
+function SoloAdmin({ esAdmin }) {
+  return esAdmin ? <Outlet /> : <Navigate to="/" replace />;
+}
+
+//Después de iniciar sesión vuelve a la página que se quería abrir o al inicio
+function IrAlDestino() {
+  const location = useLocation();
+  const from = location.state?.from;
+  const destino = from ? `${from.pathname}${from.search}` : '/';
+  return <Navigate to={destino} replace />;
+}
+
+
+function Estructura({ sesion, esAdmin, alCerrarSesion }) {
+  const [menuAbierto, setMenuAbierto] = useState(false);
+  const cerrarMenu = useCallback(() => setMenuAbierto(false), []);
+
+  const enlaces = [
+    { to: '/panel', texto: 'Panel' },
+    { to: '/agenda', texto: 'Agenda' },
+    { to: '/perfil', texto: 'Mi perfil' },
+    ...(esAdmin
+      ? [
+          { to: '/clientes', texto: 'Clientes' },
+          { to: '/materiales', texto: 'Materiales' },
+          { to: '/servicios', texto: 'Servicios' },
+          { to: '/esteticistas/nueva', texto: 'Registrar esteticista' },
+        ]
+      : []),
+  ];
+
+  return (
+    <>
+      <header className="barra-sesion">
+        <div className="barra-izquierda">
+          <button
+            type="button"
+            className="boton-hamburguesa"
+            aria-label="Abrir menú"
+            aria-haspopup="dialog"
+            aria-expanded={menuAbierto}
+            onClick={() => setMenuAbierto(true)}
+          >
+            ☰
+          </button>
+          <Link to="/panel" className="logo-barra" aria-label="Ir al panel">
+            <Logo />
+          </Link>
+        </div>
+        <div className="usuario">
+          <span>
+            {sesion.nombreUsuario} ({sesion.rol.toLowerCase()})
+          </span>
+          <button type="button" onClick={alCerrarSesion}>
+            Cerrar sesión
+          </button>
+        </div>
+      </header>
+      <MenuLateral abierto={menuAbierto} alCerrar={cerrarMenu} enlaces={enlaces} />
+      <Outlet />
+    </>
+  );
+}
+
+function NoEncontrada() {
+  return (
+    <main className="contenido">
+      <h1>Página no encontrada</h1>
+      <NavLink to="/">Volver al inicio</NavLink>
+    </main>
+  );
+}
+
+export default function App() {
+  //undefined = todavía consultando al back, null = sin sesión, objeto = usuario con sesión
+  const [sesion, setSesion] = useState(undefined);
+  const navigate = useNavigate();
+
+  //Al abrir o recargar la página se pregunta si ya hay una sesión iniciada
+  useEffect(() => {
+    let activo = true;
+    obtenerSesion()
+      .then((datos) => {
+        if (activo) setSesion(datos);
+      })
+      .catch(() => {
+        if (activo) setSesion(null);
+      });
+    return () => {
+      activo = false;
+    };
+  }, []);
+
+  async function alCerrarSesion() {
+    try {
+      await cerrarSesion();
+    } catch {
+      // Aunque falle el aviso al back, se vuelve a la pantalla de login
+    }
+    navigate('/login', { replace: true });
+    setSesion(null);
+  }
+
+  if (sesion === undefined) {
+    return <p className="cargando">Cargando…</p>;
+  }
+
+  if (sesion === null) {
+    return (
+      <Routes>
+        <Route
+          path="/login"
+          element={<Login alIniciarSesion={setSesion} alOlvidarPassword={() => navigate('/recuperar')} />}
+        />
+        <Route path="/recuperar" element={<RutaRecuperar />} />
+        <Route path="/restablecer" element={<RutaRestablecer />} />
+        <Route path="*" element={<RedirigirSinSesion />} />
+      </Routes>
+    );
+  }
+
+  const esAdmin = sesion.rol === 'ADMINISTRADOR';
+
+  return (
+    <Routes>
+      <Route element={<Estructura sesion={sesion} esAdmin={esAdmin} alCerrarSesion={alCerrarSesion} />}>
+        <Route index element={<Navigate to="/panel" replace />} />
+        <Route path="panel" element={esAdmin ? <PanelAdmin /> : <PanelEsteticista />} />
+        <Route path="agenda" element={<Agenda esAdmin={esAdmin} />} />
+        <Route path="perfil" element={<Perfil nombreUsuario={sesion.nombreUsuario} />} />
+
+        <Route element={<SoloAdmin esAdmin={esAdmin} />}>
+          <Route path="clientes" element={<Clientes />}>
+            <Route index element={<ListaClientes />} />
+            <Route path="nuevo" element={<RegistroCliente />} />
+            <Route path=":id" element={<DetalleCliente />} />
+            <Route path=":id/editar" element={<ModificarCliente />} />
+          </Route>
+          <Route path="materiales" element={<Materiales />} />
+          <Route path="materiales/nuevo" element={<MaterialRuta />} />
+          <Route path="materiales/:id/editar" element={<MaterialRuta />} />
+          <Route path="servicios" element={<Servicios />} />
+          <Route path="servicios/nuevo" element={<ServicioRuta />} />
+          <Route path="servicios/:id/editar" element={<ServicioRuta />} />
+          <Route path="esteticistas/nueva" element={<RegistroEsteticista />} />
+        </Route>
+
+        <Route path="login" element={<IrAlDestino />} />
+        <Route path="recuperar" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<NoEncontrada />} />
+      </Route>
+    </Routes>
+  );
+}
+
+## src\pages\Clientes.css <a id="Clientes_css"></a> 🔄 **[RECENTLY MODIFIED]**
+
+.clientes {
+  max-width: 800px;
+  margin: 3rem auto;
+  padding: 0 1rem;
+}
+
+.clientes-encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.clientes table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+}
+
+.clientes th,
+.clientes td {
+  text-align: left;
+  padding: 0.6rem;
+  border-bottom: 1px solid #ddd;
+}
+
+.clientes th {
+  color: #8a4fff;
+  font-weight: 600;
+}
+
+.clientes .acciones {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* Botones */
+.clientes button {
+  padding: 0.5rem 0.9rem;
+  font-size: 0.95rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.clientes .boton-principal {
+  border: none;
+  background: #8a4fff;
+  color: #fff;
+}
+
+.clientes .boton-secundario {
+  border: 1px solid #8a4fff;
+  background: transparent;
+  color: #8a4fff;
+}
+
+.clientes .boton-peligro {
+  border: 1px solid #b91c1c;
+  background: transparent;
+  color: #b91c1c;
+}
+
+.clientes button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.clientes button.enlace {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #8a4fff;
+  text-decoration: underline;
+}
+
+/* Formulario de registrar / modificar */
+.formulario-cliente {
+  max-width: 420px;
+}
+
+.formulario-cliente form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.formulario-cliente label {
+  font-weight: 600;
+  margin-top: 0.5rem;
+}
+
+.formulario-cliente input,
+.formulario-cliente textarea {
+  padding: 0.6rem;
+  font-size: 1rem;
+  font-family: inherit;
+  border: 1px solid #999;
+  border-radius: 6px;
+}
+
+.formulario-cliente .boton-principal {
+  margin-top: 1rem;
+  padding: 0.7rem;
+  font-size: 1rem;
+}
+
+/* Panel con la información de un cliente */
+.cliente-detalle {
+  max-width: 480px;
+  padding: 1.5rem;
+  border: 1px solid #e3d6ff;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(138, 79, 255, 0.08);
+}
+
+.cliente-detalle h1 {
+  margin-top: 0;
+}
+
+.cliente-saldo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.8rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 8px;
+  background: #f4f4f5;
+  color: #555;
+}
+
+.cliente-saldo strong {
+  font-size: 1.3rem;
+}
+
+.cliente-saldo-positivo {
+  background: #f1eaff;
+  color: #8a4fff;
+}
+
+.cliente-detalle dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.5rem 1rem;
+  margin: 0 0 1.5rem;
+}
+
+.cliente-detalle dt {
+  font-weight: 600;
+  color: #8a4fff;
+}
+
+.cliente-detalle dd {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+## src\api\clientes.js <a id="clientes_js"></a> 🔄 **[RECENTLY MODIFIED]**
+
+### Dependencies
+
+- `./cliente`
+- `./listas`
+
+import { borrar, getJson, postFormulario, putFormulario } from './cliente';
+import { aLista } from './listas';
+
+/**
+ * Devuelve la lista de clientes del estudio.
+ * El back la manda dentro de comandos: { commands: [{ id: 'clientes', parametro: [...] }] }
+ *
+ * @returns {Promise<Array<{ id: number, nombreCompleto: string, email: string, telefono: string, notas: string, saldoAFavor: number }>>}
+ */
+export async function listarClientes() {
+  const respuesta = await getJson('/clientes');
+  return aLista(respuesta, 'clientes');
+}
+
+/**
+ * Devuelve los datos de un cliente (incluido su saldo a favor).
+ * El back lo manda dentro de comandos: { commands: [{ id: 'cliente', parametro: {...} }] }
+ * Si no existe, el back responde 400 y getJson lanza el error con el mensaje.
+ *
+ * @param {number | string} id
+ * @returns {Promise<{ id: number, nombreCompleto: string, email: string, telefono: string, notas: string, saldoAFavor: number } | null>}
+ */
+export async function obtenerCliente(id) {
+  const respuesta = await getJson(`/clientes/${id}`);
+  const comando = respuesta?.commands?.find((item) => item.id === 'cliente');
+  return comando?.parametro ?? null;
+}
+
+/**
+ * Registra un cliente nuevo.
+ *
+ * @param {{ nombreCompleto: string, email: string, telefono: string, notas: string }} datos
+ */
+export function registrarCliente(datos) {
+  return postFormulario('/clientes/crear', datos);
+}
+
+/**
+ * Modifica los datos de un cliente.
+ *
+ * @param {number} id
+ * @param {{ nombreCompleto: string, email: string, telefono: string, notas: string }} datos
+ */
+export function modificarCliente(id, datos) {
+  return putFormulario(`/clientes/${id}`, datos);
+}
+
+/**
+ * Elimina un cliente.
+ *
+ * @param {number} id
+ */
+export function eliminarCliente(id) {
+  return borrar(`/clientes/${id}`);
+}
+
+## src\api\turnos.js <a id="turnos_js"></a> 🔄 **[RECENTLY MODIFIED]**
+
+### Dependencies
+
+- `./cliente`
+- `./listas`
+
+import { getJson, postFormulario, putFormulario } from './cliente';
+import { aLista } from './listas';
+
+const RUTA = '/agenda/turnos';
+
+// Estados del back: SIN_CONFIRMAR, CONFIRMADO, REALIZADO, NO_ASISTIO y CANCELADO.
+// Solo un turno cancelado deja libre a la esteticista (igual que la regla de solapamiento del back).
+export const ESTADOS_QUE_LIBERAN = ['CANCELADO'];
+// El back solo deja modificar o cancelar turnos en estos estados
+export const ESTADOS_EDITABLES = ['SIN_CONFIRMAR', 'CONFIRMADO'];
+
+// Por ahora un turno tiene que terminar a las 23:00 como máximo (igual que el back; horario a definir con Camila)
+export const HORA_LIMITE = '23:00';
+
+/** Pasa 'HH:mm' a minutos desde las 00:00. */
+export function aMinutos(hora) {
+  const [h, m] = hora.split(':').map(Number);
+  return h * 60 + m;
+}
+
+export const HORA_LIMITE_MINUTOS = aMinutos(HORA_LIMITE);
+
+/** El back manda la hora como 'HH:mm:ss'; en el front se usa 'HH:mm'. */
+function recortarHora(hora) {
+  return hora ? String(hora).slice(0, 5) : '';
+}
+
+/** Convierte un TurnoDto del back en el turno que usa el front. */
+export function normalizarTurno(t) {
+  const hora = recortarHora(t.hora);
+  const horaFin = recortarHora(t.horaFin);
+  const duracionMin = hora && horaFin ? Math.max(aMinutos(horaFin) - aMinutos(hora), 0) : 0;
+
+  return {
+    id: t.id,
+    fecha: t.fecha,
+    hora,
+    horaFin,
+    duracionMin,
+    estado: t.estado,
+    destinoSenia: t.destinoSenia ?? null,
+    fechaVencimientoSenia: t.fechaVencimientoSenia ?? null,
+    esteticistaId: t.idEsteticista,
+    esteticistaNombre: t.nombreEsteticista ?? '',
+    servicioId: t.idServicio,
+    servicioNombre: t.nombreServicio ?? '',
+    clienteId: t.idCliente ?? null,
+    clienteNombre: t.nombreCliente ?? '',
+    telefono: t.telefonoCliente ?? '',
+    mail: t.mailCliente ?? '',
+    precioFinal: t.precioFinal,
+    montoPagado: Number(t.montoPagado ?? 0),
+    metodoPago: t.metodoPago ?? null,
+  };
+}
+
+/** Seña mínima de un turno: el 50% del precio final, redondeado hacia arriba al centavo. */
+export function seniaMinima(precioFinal) {
+  return Math.ceil(Number(precioFinal) * 50) / 100;
+}
+
+/** Cuánto falta pagar de un turno (nunca menos de 0). */
+export function montoPendiente(turno) {
+  return Math.max(Math.round((Number(turno.precioFinal) - turno.montoPagado) * 100) / 100, 0);
+}
+
+/** Inicio del turno como Date (hora local). */
+export function inicioDelTurno(turno) {
+  return new Date(`${turno.fecha}T${turno.hora}:00`);
+}
+
+/** Dos intervalos se pisan si uno empieza antes de que termine el otro. */
+function sePisan(a, b) {
+  const inicioA = aMinutos(a.hora);
+  const inicioB = aMinutos(b.hora);
+  return inicioA < inicioB + b.duracionMin && inicioB < inicioA + a.duracionMin;
+}
+
+/**
+ * De las esteticistas habilitadas para el servicio, devuelve las que están libres en ese horario.
+ * Una esteticista no está libre si tiene un turno que se pisa o un horario bloqueado (bloqueos, con la misma forma que un turno).
+ * Es una ayuda para no ofrecer horarios ocupados: el que decide es el back.
+ * Si la lista viene vacía no se puede agendar ese turno.
+ *
+ * @param {{ servicio: { esteticistasHabilitadas: Array<{ id: number }> }, turnos: Array, bloqueos?: Array, fecha: string, hora: string, duracionMin: number }} datos
+ */
+export function esteticistasLibres({ servicio, turnos, bloqueos = [], fecha, hora, duracionMin }) {
+  return servicio.esteticistasHabilitadas.filter(
+    (esteticista) =>
+      !turnos.some(
+        (t) =>
+          t.esteticistaId === esteticista.id &&
+          t.fecha === fecha &&
+          !ESTADOS_QUE_LIBERAN.includes(t.estado) &&
+          sePisan(t, { hora, duracionMin }),
+      ) &&
+      !bloqueos.some(
+        (b) => b.esteticistaId === esteticista.id && b.fecha === fecha && sePisan(b, { hora, duracionMin }),
+      ),
+  );
+}
+
+/**
+ * Devuelve los turnos entre dos fechas ('YYYY-MM-DD', ambas incluidas), ordenados por fecha y hora.
+ * Una esteticista solo recibe los suyos.
+ *
+ * @returns {Promise<Array<ReturnType<typeof normalizarTurno>>>}
+ */
+export async function listarTurnos(desde, hasta) {
+  const parametros = new URLSearchParams({ desde, hasta });
+  const respuesta = await getJson(`${RUTA}?${parametros}`);
+  return aLista(respuesta, 'listarTurnos').map(normalizarTurno);
+}
+
+/**
+ * Crea un turno. La clienta se busca por teléfono; si no existe el back la crea con el nombre y el mail.
+ * duracionMin es opcional: sin ella el back usa la del servicio.
+ *
+ * @param {{ idServicio: number, idEsteticista: number, fecha: string, hora: string, duracionMin: number, nombreCliente: string, telefonoCliente: string, mailCliente: string, metodoPago: string }} datos
+ */
+export function crearTurno(datos) {
+  return postFormulario(`${RUTA}/crear`, datos);
+}
+
+/**
+ * Modifica un turno (fecha, hora, esteticista, servicio y, si se indica, la duración).
+ *
+ * @param {number} id
+ * @param {{ idServicio: number, idEsteticista: number, fecha: string, hora: string, duracionMin?: number, metodoPago?: string }} datos
+ */
+export function modificarTurno(id, datos) {
+  return putFormulario(`${RUTA}/${id}`, datos);
+}
+
+/**
+ * Cancela un turno. El back decide qué pasa con la seña según la anticipación:
+ * devolverSenia solo se puede marcar si hay seña y se cancela con más de 24 horas.
+ *
+ * @param {number} id
+ * @param {boolean} devolverSenia
+ */
+export function cancelarTurno(id, devolverSenia = false) {
+  return putFormulario(`${RUTA}/${id}/cancelar`, { devolverSenia: String(devolverSenia) });
+}
+/**
+ * La administradora marca que la clienta no vino (solo con el turno confirmado y ya empezado).
+ * destinoSenia: 'RETENIDA' (por defecto en el back), 'DEVUELTA' o 'SALDO_A_FAVOR'.
+ *
+ * @param {number} id
+ * @param {'RETENIDA' | 'DEVUELTA' | 'SALDO_A_FAVOR'} destinoSenia
+ */
+export function marcarNoAsistio(id, destinoSenia = 'RETENIDA') {
+  return putFormulario(`${RUTA}/${id}/noasistio`, { destinoSenia });
+}
+## .gitignore <a id="gitignore"></a>
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+.env
+.env.local
+!.env.production
 ## package.json <a id="package_json"></a>
 
 {
@@ -172,40 +1021,6 @@ Project Directory: c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend
   }
 }
 
-## .github\modernize\.runtime\agent-hooks\.gitignore <a id="gitignore"></a>
-
-*
-
-## .gitignore <a id="gitignore"></a>
-
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
-
-node_modules
-dist
-dist-ssr
-*.local
-
-# Editor directories and files
-.vscode/*
-!.vscode/extensions.json
-.idea
-.DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
-
-.env
-.env.local
-!.env.production
 ## vite.config.js <a id="vite_config_js"></a>
 
 ### Dependencies
@@ -220,6 +1035,119 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react()],
 })
+
+## README.md <a id="README_md"></a>
+
+# Kina Studio — Front-end
+
+Interfaz web de Kina Studio, un sistema de gestión para un estudio de estética (agenda de turnos, clientas, pagos y señas, comisiones, stock y reportes).
+
+Proyecto final de la carrera Analista Programador, Universidad ORT Uruguay.
+
+Este repositorio contiene **solo el front-end**. El back-end (API REST) está en [kinaStudio-springboot](https://github.com/emmmilia/kinaStudio-springboot).
+
+## Equipo
+
+- Emilia García
+- Alina Reyes
+
+## Tecnologías
+
+| Qué | Tecnología |
+|---|---|
+| Framework | React (JavaScript) |
+| Empaquetador | Vite |
+| Calidad de código | ESLint |
+| Integración continua | GitHub Actions (lint y build en cada Pull Request) |
+| Back-end | API REST en Java / Spring Boot (otro repositorio) |
+
+## Cómo levantar el proyecto
+
+### Requisitos
+
+- Node.js 20.19 o superior (se recomienda la versión LTS)
+- Git
+
+### Pasos
+
+```powershell
+git clone https://github.com/emmmilia/kinaStudio-frontend.git
+cd kinaStudio-frontend
+npm install
+Copy-Item .env.example .env
+npm run dev
+```
+
+La aplicación queda en `http://localhost:5173`.
+
+Para que muestre datos reales, el back-end tiene que estar levantado (ver el README del repositorio del back).
+
+### Variables de entorno
+
+Se definen en el archivo `.env`, que **no se sube al repositorio**. El archivo `.env.example` es la plantilla.
+
+| Variable | Para qué sirve | Valor por defecto |
+|---|---|---|
+| `VITE_API_URL` | URL base de la API del back-end | `http://localhost:8080` |
+
+Vite solo expone al navegador las variables que empiezan con `VITE_`. Todo lo que se ponga ahí es visible para cualquiera que abra la aplicación, así que **nunca** se guardan claves ni tokens en estas variables.
+
+## Scripts
+
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Levanta el servidor de desarrollo |
+| `npm run build` | Compila para producción |
+| `npm run lint` | Revisa el código con ESLint |
+| `npm run preview` | Sirve localmente el resultado de `build` |
+
+Antes de abrir un Pull Request, correr `npm run lint` y `npm run build`: los dos tienen que terminar sin errores.
+
+## Estructura
+
+```
+kinaStudio-frontend/
+├── .github/workflows/   Integración continua
+├── public/              Archivos estáticos
+├── src/
+│   ├── api/             Llamadas al back-end
+│   ├── components/      Componentes reutilizables
+│   ├── pages/           Una pantalla por página
+│   ├── hooks/           Hooks propios
+│   ├── App.jsx
+│   └── main.jsx
+├── .env.example
+├── CONVENCIONES.md
+└── package.json
+```
+
+## Conexión con el back-end
+
+Todas las respuestas de la API tienen la misma forma: un objeto `commands` con una lista de comandos, cada uno con un `id` y un `parametro`.
+
+```json
+{ "commands": [ { "id": "nuevoUsuario", "parametro": { "...": "..." } } ] }
+```
+
+Las llamadas a la API se hacen solo desde `src/api/`, usando `VITE_API_URL` como base. Los componentes no hacen `fetch` directo.
+
+Para que el navegador pueda llamar al back desde `localhost:5173`, el back-end tiene que habilitar CORS para ese origen (se configura junto con el login).
+
+## Integración continua
+
+El workflow `CI` corre en cada Pull Request y en cada push a `main`: instala dependencias, ejecuta `npm run lint` y `npm run build`. El check **Lint y build** es obligatorio para mergear.
+
+## Cómo trabajamos
+
+Las reglas de ramas, commits y Pull Requests están en [CONVENCIONES.md](CONVENCIONES.md).
+
+## Estado
+
+| Funcionalidad | Estado |
+|---|---|
+| Proyecto base con Vite y React | Listo |
+| Registro de esteticistas (RF.01) | Pendiente |
+| Login y sesión (RF.2) | Pendiente |
 
 ## src\pages\Agenda.jsx <a id="Agenda_jsx"></a>
 
@@ -322,7 +1250,7 @@ export default function Agenda({ esAdmin = false }) {
     };
   }, [fecha, recarga]);
 
-  // Los horarios bloqueados del día se piden aparte de los turnos: si fallan, la agenda sigue mostrando los turnos
+  //Los horarios bloqueados del día se piden aparte de los turnos: si fallan, la agenda sigue mostrando los turnos
   useEffect(() => {
     let activo = true;
     listarBloqueos(fecha, fecha)
@@ -337,7 +1265,7 @@ export default function Agenda({ esAdmin = false }) {
     };
   }, [fecha, recarga]);
 
-  // Al abrir, la grilla se muestra desde las 8:00 en lugar de la medianoche
+  //Al abrir, la grilla se muestra desde las 8:00 en lugar de la medianoche
   useEffect(() => {
     if (grillaRef.current) {
       grillaRef.current.scrollTop = HORA_AL_ABRIR * 60 * PX_POR_MINUTO;
@@ -352,17 +1280,15 @@ export default function Agenda({ esAdmin = false }) {
   }
 
   function alGuardarTurno(fechaDelTurno) {
-    // Si el turno es de otro día, la agenda salta a ese día para que se vea
+    //Si el turno es de otro día, la agenda salta a ese día para que se vea
     setFecha(fechaDelTurno);
     setRecarga((n) => n + 1);
     setPanel(null);
     setMensajeOk('Turno agendado correctamente.');
   }
 
-  const turnosDelDia = turnos.filter((t) => t.fecha === fecha);
+  const turnosDelDia = turnos.filter((t) => t.fecha === fecha && t.estado !== 'CANCELADO');
   const bloqueosDelDia = bloqueos.filter((b) => b.fecha === fecha);
-  // Además de las esteticistas de los servicios, tiene columna quien tenga un turno ese día
-  // (por ejemplo, una que ya no está habilitada en ningún servicio)
   const columnas = [...esteticistas];
   [...turnosDelDia, ...bloqueosDelDia].forEach((t) => {
     if (!columnas.some((e) => e.id === t.esteticistaId)) {
@@ -598,8 +1524,9 @@ export default function Agenda({ esAdmin = false }) {
 
           {turnoSeleccionado && (
             <TurnoDetalle
+              key={turnoSeleccionado.id}      // línea nueva
               turno={turnoSeleccionado}
-              puedeCancelar={esAdmin}
+              esAdmin={esAdmin}               // antes: puedeCancelar={esAdmin}
               alCambiar={() => setRecarga((n) => n + 1)}
               alCerrar={() => setPanel(null)}
             />
@@ -609,517 +1536,6 @@ export default function Agenda({ esAdmin = false }) {
     </main>
   );
 }
-## src\api\acceso.js <a id="acceso_js"></a>
-
-### Dependencies
-
-- `./cliente`
-
-import { getJson, postFormulario } from './cliente';
-
-// inicia sesión y lanza el error del back si los datos están mal
-export function iniciarSesion(nombreUsuario, password) {
-  return postFormulario('/acceso/login', { nombreUsuario, password });
-}
-
-// cierra sesión
-export function cerrarSesion() {
-  return postFormulario('/acceso/logout', {});
-}
-
-export function obtenerSesion() {
-  return getJson('/acceso/yo');
-}
-
-export function restablecerPassword(token, passwordNueva) {
-  return postFormulario('/acceso/restablecerPassword', { token, passwordNueva });
-}
-
-export function recuperarPassword(email) {
-  return postFormulario('/acceso/recuperarPassword', { email });
-}
-
-/**
- * Registra una esteticista, solo puede hacerlo un admin.
- *
- * @param {{ email: string, nombreUsuario: string, password: string, nombreCompleto: string }} datos
- */
-export function registrarEsteticista(datos) {
-  return postFormulario('/acceso/registroEsteticista', datos);
-}
-
-export function cambiarPassword(passwordActual, passwordNueva) {
-  return postFormulario('/acceso/cambiarPassword', { passwordActual, passwordNueva });
-}
-
-/**
- * Modifica los datos del usuario con sesión iniciada.
- *
- * @param {{ email: string, nombreCompleto: string, comentario: string }} datos
- */
-export function modificarPerfil(datos) {
-  return postFormulario('/acceso/perfil', datos);
-}
-
-export function obtenerPerfil() {
-  return getJson('/acceso/perfil');
-}
-
-
-## src\App.jsx <a id="App_jsx"></a>
-
-### Dependencies
-
-- `react`
-- `./api/acceso`
-- `./pages/Agenda`
-- `./pages/Clientes`
-- `./pages/ListaClientes`
-- `./pages/ModificarCliente`
-- `./pages/RegistroCliente`
-- `./pages/Login`
-- `./pages/Materiales`
-- `./pages/MaterialRuta`
-- `./pages/Servicios`
-- `./pages/ServicioRuta`
-- `./pages/PanelAdmin`
-- `./pages/PanelEsteticista`
-- `./pages/Perfil`
-- `./pages/RecuperarPassword`
-- `./pages/RegistroEsteticista`
-- `./pages/RestablecerPassword`
-- `./components/Logo`
-- `./components/MenuLateral`
-- `./App.css`
-
-import { useCallback, useEffect, useState } from 'react';
-import {
-  Link,
-  Navigate,
-  NavLink,
-  Outlet,
-  Route,
-  Routes,
-  useLocation,
-  useNavigate,
-  useSearchParams,
-} from 'react-router-dom';
-import { cerrarSesion, obtenerSesion } from './api/acceso';
-import Agenda from './pages/Agenda';
-import Clientes from './pages/Clientes';
-import ListaClientes from './pages/ListaClientes';
-import ModificarCliente from './pages/ModificarCliente';
-import RegistroCliente from './pages/RegistroCliente';
-import Login from './pages/Login';
-import Materiales from './pages/Materiales';
-import MaterialRuta from './pages/MaterialRuta';
-import Servicios from './pages/Servicios';
-import ServicioRuta from './pages/ServicioRuta';
-import PanelAdmin from './pages/PanelAdmin';
-import PanelEsteticista from './pages/PanelEsteticista';
-import Perfil from './pages/Perfil';
-import RecuperarPassword from './pages/RecuperarPassword';
-import RegistroEsteticista from './pages/RegistroEsteticista';
-import RestablecerPassword from './pages/RestablecerPassword';
-import Logo from './components/Logo';
-import MenuLateral from './components/MenuLateral';
-import './App.css';
-
-/*
-Ruta del enlace del mail de recuperación: /restablecer?token=...
- El token se guarda en el estado y se saca de la barra de direcciones para que no quede en el historial.
- */
-function RutaRestablecer() {
-  const [params] = useSearchParams();
-  const navigate = useNavigate();
-  const [token] = useState(() => params.get('token') ?? '');
-
-  useEffect(() => {
-    if (params.has('token')) navigate('/restablecer', { replace: true });
-  }, [params, navigate]);
-
-  if (!token) return <Navigate to="/login" replace />;
-  return <RestablecerPassword token={token} alTerminar={() => navigate('/login', { replace: true })} />;
-}
-
-function RutaRecuperar() {
-  const navigate = useNavigate();
-  return <RecuperarPassword alVolver={() => navigate('/login')} />;
-}
-
-//Cualquier ruta sin sesión: si trae ?token= (enlace del mail) va a restablecer, si no al login
-function RedirigirSinSesion() {
-  const location = useLocation();
-  const token = new URLSearchParams(location.search).get('token');
-  if (token) {
-    return <Navigate to={`/restablecer?token=${encodeURIComponent(token)}`} replace />;
-  }
-  return <Navigate to="/login" replace state={{ from: location }} />;
-}
-
-//Pantallas para administradior
-function SoloAdmin({ esAdmin }) {
-  return esAdmin ? <Outlet /> : <Navigate to="/" replace />;
-}
-
-//Después de iniciar sesión vuelve a la página que se quería abrir o al inicio
-function IrAlDestino() {
-  const location = useLocation();
-  const from = location.state?.from;
-  const destino = from ? `${from.pathname}${from.search}` : '/';
-  return <Navigate to={destino} replace />;
-}
-
-
-function Estructura({ sesion, esAdmin, alCerrarSesion }) {
-  const [menuAbierto, setMenuAbierto] = useState(false);
-  const cerrarMenu = useCallback(() => setMenuAbierto(false), []);
-
-  const enlaces = [
-    { to: '/panel', texto: 'Panel' },
-    { to: '/agenda', texto: 'Agenda' },
-    { to: '/perfil', texto: 'Mi perfil' },
-    ...(esAdmin
-      ? [
-          { to: '/clientes', texto: 'Clientes' },
-          { to: '/materiales', texto: 'Materiales' },
-          { to: '/servicios', texto: 'Servicios' },
-          { to: '/esteticistas/nueva', texto: 'Registrar esteticista' },
-        ]
-      : []),
-  ];
-
-  return (
-    <>
-      <header className="barra-sesion">
-        <div className="barra-izquierda">
-          <button
-            type="button"
-            className="boton-hamburguesa"
-            aria-label="Abrir menú"
-            aria-haspopup="dialog"
-            aria-expanded={menuAbierto}
-            onClick={() => setMenuAbierto(true)}
-          >
-            ☰
-          </button>
-          <Link to="/panel" className="logo-barra" aria-label="Ir al panel">
-            <Logo />
-          </Link>
-        </div>
-        <div className="usuario">
-          <span>
-            {sesion.nombreUsuario} ({sesion.rol.toLowerCase()})
-          </span>
-          <button type="button" onClick={alCerrarSesion}>
-            Cerrar sesión
-          </button>
-        </div>
-      </header>
-      <MenuLateral abierto={menuAbierto} alCerrar={cerrarMenu} enlaces={enlaces} />
-      <Outlet />
-    </>
-  );
-}
-
-function NoEncontrada() {
-  return (
-    <main className="contenido">
-      <h1>Página no encontrada</h1>
-      <NavLink to="/">Volver al inicio</NavLink>
-    </main>
-  );
-}
-
-export default function App() {
-  //undefined = todavía consultando al back, null = sin sesión, objeto = usuario con sesión
-  const [sesion, setSesion] = useState(undefined);
-  const navigate = useNavigate();
-
-  //Al abrir o recargar la página se pregunta si ya hay una sesión iniciada
-  useEffect(() => {
-    let activo = true;
-    obtenerSesion()
-      .then((datos) => {
-        if (activo) setSesion(datos);
-      })
-      .catch(() => {
-        if (activo) setSesion(null);
-      });
-    return () => {
-      activo = false;
-    };
-  }, []);
-
-  async function alCerrarSesion() {
-    try {
-      await cerrarSesion();
-    } catch {
-      // Aunque falle el aviso al back, se vuelve a la pantalla de login
-    }
-    navigate('/login', { replace: true });
-    setSesion(null);
-  }
-
-  if (sesion === undefined) {
-    return <p className="cargando">Cargando…</p>;
-  }
-
-  if (sesion === null) {
-    return (
-      <Routes>
-        <Route
-          path="/login"
-          element={<Login alIniciarSesion={setSesion} alOlvidarPassword={() => navigate('/recuperar')} />}
-        />
-        <Route path="/recuperar" element={<RutaRecuperar />} />
-        <Route path="/restablecer" element={<RutaRestablecer />} />
-        <Route path="*" element={<RedirigirSinSesion />} />
-      </Routes>
-    );
-  }
-
-  const esAdmin = sesion.rol === 'ADMINISTRADOR';
-
-  return (
-    <Routes>
-      <Route element={<Estructura sesion={sesion} esAdmin={esAdmin} alCerrarSesion={alCerrarSesion} />}>
-        <Route index element={<Navigate to="/panel" replace />} />
-        <Route path="panel" element={esAdmin ? <PanelAdmin /> : <PanelEsteticista />} />
-        <Route path="agenda" element={<Agenda esAdmin={esAdmin} />} />
-        <Route path="perfil" element={<Perfil nombreUsuario={sesion.nombreUsuario} />} />
-
-        <Route element={<SoloAdmin esAdmin={esAdmin} />}>
-          <Route path="clientes" element={<Clientes />}>
-            <Route index element={<ListaClientes />} />
-            <Route path="nuevo" element={<RegistroCliente />} />
-            <Route path=":id/editar" element={<ModificarCliente />} />
-          </Route>
-          <Route path="materiales" element={<Materiales />} />
-          <Route path="materiales/nuevo" element={<MaterialRuta />} />
-          <Route path="materiales/:id/editar" element={<MaterialRuta />} />
-          <Route path="servicios" element={<Servicios />} />
-          <Route path="servicios/nuevo" element={<ServicioRuta />} />
-          <Route path="servicios/:id/editar" element={<ServicioRuta />} />
-          <Route path="esteticistas/nueva" element={<RegistroEsteticista />} />
-        </Route>
-
-        <Route path="login" element={<IrAlDestino />} />
-        <Route path="recuperar" element={<Navigate to="/" replace />} />
-        <Route path="*" element={<NoEncontrada />} />
-      </Route>
-    </Routes>
-  );
-}
-
-## src\components\BarraSegmentada.jsx <a id="BarraSegmentada_jsx"></a>
-
-### Dependencies
-
-- `./Panel.css`
-
-import './Panel.css';
-
-/**
- * Tarjeta con una barra dividida en tramos y una leyenda con el valor de cada uno.
- * La leyenda lleva los números, así que el color no es lo único que distingue cada tramo.
- *
- * @param {{ titulo: string, tramos: Array<{ nombre: string, valor: number, color: string }>, formatoValor?: (n: number) => string }} props
- */
-export default function BarraSegmentada({ titulo, tramos, formatoValor = String }) {
-  const total = tramos.reduce((suma, t) => suma + t.valor, 0);
-
-  return (
-    <div className="panel-tarjeta">
-      <h3>{titulo}</h3>
-      {total === 0 ? (
-        <p className="dato-detalle">Todavía no hay datos.</p>
-      ) : (
-        <>
-          <div className="segmentada" aria-hidden="true">
-            {tramos.map((t) => (
-              <span key={t.nombre} style={{ width: `${(t.valor / total) * 100}%`, background: t.color }} />
-            ))}
-          </div>
-          <ul className="leyenda">
-            {tramos.map((t) => (
-              <li key={t.nombre}>
-                <i style={{ background: t.color }} aria-hidden="true" />
-                {t.nombre} {formatoValor(t.valor)}
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-    </div>
-  );
-}
-
-## src\components\BarrasHorizontales.jsx <a id="BarrasHorizontales_jsx"></a>
-
-### Dependencies
-
-- `./Panel.css`
-
-import './Panel.css';
-
-/**
- * Tarjeta con una barra por elemento; la más larga es la de mayor valor.
- *
- * @param {{ titulo: string, elementos: Array<{ nombre: string, valor: number }>, formatoValor?: (n: number) => string }} props
- */
-export default function BarrasHorizontales({ titulo, elementos, formatoValor = String }) {
-  const maximo = Math.max(...elementos.map((e) => e.valor), 0);
-
-  return (
-    <div className="panel-tarjeta">
-      <h3>{titulo}</h3>
-      {elementos.length === 0 ? (
-        <p className="dato-detalle">Todavía no hay datos.</p>
-      ) : (
-        <ul className="barras">
-          {elementos.map((e) => (
-            <li key={e.nombre}>
-              <span>{e.nombre}</span>
-              <span className="barra-pista" aria-hidden="true">
-                <span className="barra-relleno" style={{ width: `${maximo > 0 ? (e.valor / maximo) * 100 : 0}%` }} />
-              </span>
-              <span className="barra-valor">{formatoValor(e.valor)}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
-
-## README.md <a id="README_md"></a>
-
-# Kina Studio — Front-end
-
-Interfaz web de Kina Studio, un sistema de gestión para un estudio de estética (agenda de turnos, clientas, pagos y señas, comisiones, stock y reportes).
-
-Proyecto final de la carrera Analista Programador, Universidad ORT Uruguay.
-
-Este repositorio contiene **solo el front-end**. El back-end (API REST) está en [kinaStudio-springboot](https://github.com/emmmilia/kinaStudio-springboot).
-
-## Equipo
-
-- Emilia García
-- Alina Reyes
-
-## Tecnologías
-
-| Qué | Tecnología |
-|---|---|
-| Framework | React (JavaScript) |
-| Empaquetador | Vite |
-| Calidad de código | ESLint |
-| Integración continua | GitHub Actions (lint y build en cada Pull Request) |
-| Back-end | API REST en Java / Spring Boot (otro repositorio) |
-
-## Cómo levantar el proyecto
-
-### Requisitos
-
-- Node.js 20.19 o superior (se recomienda la versión LTS)
-- Git
-
-### Pasos
-
-```powershell
-git clone https://github.com/emmmilia/kinaStudio-frontend.git
-cd kinaStudio-frontend
-npm install
-Copy-Item .env.example .env
-npm run dev
-```
-
-La aplicación queda en `http://localhost:5173`.
-
-Para que muestre datos reales, el back-end tiene que estar levantado (ver el README del repositorio del back).
-
-### Variables de entorno
-
-Se definen en el archivo `.env`, que **no se sube al repositorio**. El archivo `.env.example` es la plantilla.
-
-| Variable | Para qué sirve | Valor por defecto |
-|---|---|---|
-| `VITE_API_URL` | URL base de la API del back-end | `http://localhost:8080` |
-
-Vite solo expone al navegador las variables que empiezan con `VITE_`. Todo lo que se ponga ahí es visible para cualquiera que abra la aplicación, así que **nunca** se guardan claves ni tokens en estas variables.
-
-## Scripts
-
-| Comando | Qué hace |
-|---|---|
-| `npm run dev` | Levanta el servidor de desarrollo |
-| `npm run build` | Compila para producción |
-| `npm run lint` | Revisa el código con ESLint |
-| `npm run preview` | Sirve localmente el resultado de `build` |
-
-Antes de abrir un Pull Request, correr `npm run lint` y `npm run build`: los dos tienen que terminar sin errores.
-
-## Estructura
-
-```
-kinaStudio-frontend/
-├── .github/workflows/   Integración continua
-├── public/              Archivos estáticos
-├── src/
-│   ├── api/             Llamadas al back-end
-│   ├── components/      Componentes reutilizables
-│   ├── pages/           Una pantalla por página
-│   ├── hooks/           Hooks propios
-│   ├── App.jsx
-│   └── main.jsx
-├── .env.example
-├── CONVENCIONES.md
-└── package.json
-```
-
-## Conexión con el back-end
-
-Todas las respuestas de la API tienen la misma forma: un objeto `commands` con una lista de comandos, cada uno con un `id` y un `parametro`.
-
-```json
-{ "commands": [ { "id": "nuevoUsuario", "parametro": { "...": "..." } } ] }
-```
-
-Las llamadas a la API se hacen solo desde `src/api/`, usando `VITE_API_URL` como base. Los componentes no hacen `fetch` directo.
-
-Para que el navegador pueda llamar al back desde `localhost:5173`, el back-end tiene que habilitar CORS para ese origen (se configura junto con el login).
-
-## Integración continua
-
-El workflow `CI` corre en cada Pull Request y en cada push a `main`: instala dependencias, ejecuta `npm run lint` y `npm run build`. El check **Lint y build** es obligatorio para mergear.
-
-## Cómo trabajamos
-
-Las reglas de ramas, commits y Pull Requests están en [CONVENCIONES.md](CONVENCIONES.md).
-
-## Estado
-
-| Funcionalidad | Estado |
-|---|---|
-| Proyecto base con Vite y React | Listo |
-| Registro de esteticistas (RF.01) | Pendiente |
-| Login y sesión (RF.2) | Pendiente |
-
-## src\pages\Clientes.jsx <a id="Clientes_jsx"></a>
-
-### Dependencies
-
-- `react-router-dom`
-- `./Clientes.css`
-
-import { Outlet } from 'react-router-dom';
-import './Clientes.css';
-
-export default function Clientes() {
-  return <Outlet />;
-}
-
 ## src\pages\BloqueoDetalle.jsx <a id="BloqueoDetalle_jsx"></a>
 
 ### Dependencies
@@ -1406,65 +1822,158 @@ export function crearBloqueo({ fecha, horaInicio, horaFin, idEsteticista, motivo
 export function eliminarBloqueo(id) {
   return borrar(`${RUTA}/${id}`);
 }
-## src\pages\estados.js <a id="estados_js"></a>
+## src\pages\Clientes.jsx <a id="Clientes_jsx"></a>
 
-/** 'SIN_CONFIRMAR' → 'Sin confirmar' */
-export function textoEstado(estado) {
-  const texto = String(estado).toLowerCase().replace(/_/g, ' ');
-  return texto.charAt(0).toUpperCase() + texto.slice(1);
+### Dependencies
+
+- `react-router-dom`
+- `./Clientes.css`
+
+import { Outlet } from 'react-router-dom';
+import './Clientes.css';
+
+export default function Clientes() {
+  return <Outlet />;
 }
 
-/** 'SIN_CONFIRMAR' → 'estado-sin-confirmar' (la clase de color en Agenda.css) */
-export function claseEstado(estado) {
-  return `estado-${String(estado).toLowerCase().replace(/_/g, '-')}`;
-}
-
-const DESTINOS_SENIA = {
-  SIN_SENIA: 'El turno no tenía seña',
-  SALDO_A_FAVOR: 'La seña quedó como saldo a favor de la clienta',
-  RETENIDA: 'La seña quedó retenida (cancelación con menos de 24 horas)',
-  DEVUELTA: 'La seña se devolvió a la clienta',
-};
-
-/** Qué pasó con la seña de un turno cancelado. */
-export function textoDestinoSenia(destino) {
-  return DESTINOS_SENIA[destino] ?? textoEstado(destino);
-}
-
-## src\api\esteticistas.js <a id="esteticistas_js"></a>
+## src\api\acceso.js <a id="acceso_js"></a>
 
 ### Dependencies
 
 - `./cliente`
 
-import { getJson } from './cliente';
+import { getJson, postFormulario } from './cliente';
+
+// inicia sesión y lanza el error del back si los datos están mal
+export function iniciarSesion(nombreUsuario, password) {
+  return postFormulario('/acceso/login', { nombreUsuario, password });
+}
+
+// cierra sesión
+export function cerrarSesion() {
+  return postFormulario('/acceso/logout', {});
+}
+
+export function obtenerSesion() {
+  return getJson('/acceso/yo');
+}
+
+export function restablecerPassword(token, passwordNueva) {
+  return postFormulario('/acceso/restablecerPassword', { token, passwordNueva });
+}
+
+export function recuperarPassword(email) {
+  return postFormulario('/acceso/recuperarPassword', { email });
+}
 
 /**
- * Esteticistas que figuran como habilitadas en algún servicio, sin repetir y ordenadas por nombre.
- * Son las columnas de la agenda del administrador. (El back no tiene un endpoint solo de
- * esteticistas: /studio/vistaConectada trae a todos los usuarios, incluida la administradora.)
+ * Registra una esteticista, solo puede hacerlo un admin.
  *
- * @param {Array<{ esteticistasHabilitadas: Array<{ id: number, nombreCompleto: string }> }>} servicios
- * @returns {Array<{ id: number, nombreCompleto: string }>}
+ * @param {{ email: string, nombreUsuario: string, password: string, nombreCompleto: string }} datos
  */
-export function esteticistasDeServicios(servicios) {
-  const porId = new Map();
-  servicios.forEach((s) =>
-    s.esteticistasHabilitadas.forEach((e) => porId.set(e.id, { id: e.id, nombreCompleto: e.nombreCompleto })),
+export function registrarEsteticista(datos) {
+  return postFormulario('/acceso/registroEsteticista', datos);
+}
+
+export function cambiarPassword(passwordActual, passwordNueva) {
+  return postFormulario('/acceso/cambiarPassword', { passwordActual, passwordNueva });
+}
+
+/**
+ * Modifica los datos del usuario con sesión iniciada.
+ *
+ * @param {{ email: string, nombreCompleto: string, comentario: string }} datos
+ */
+export function modificarPerfil(datos) {
+  return postFormulario('/acceso/perfil', datos);
+}
+
+export function obtenerPerfil() {
+  return getJson('/acceso/perfil');
+}
+
+
+## src\components\BarrasHorizontales.jsx <a id="BarrasHorizontales_jsx"></a>
+
+### Dependencies
+
+- `./Panel.css`
+
+import './Panel.css';
+
+/**
+ * Tarjeta con una barra por elemento; la más larga es la de mayor valor.
+ *
+ * @param {{ titulo: string, elementos: Array<{ nombre: string, valor: number }>, formatoValor?: (n: number) => string }} props
+ */
+export default function BarrasHorizontales({ titulo, elementos, formatoValor = String }) {
+  const maximo = Math.max(...elementos.map((e) => e.valor), 0);
+
+  return (
+    <div className="panel-tarjeta">
+      <h3>{titulo}</h3>
+      {elementos.length === 0 ? (
+        <p className="dato-detalle">Todavía no hay datos.</p>
+      ) : (
+        <ul className="barras">
+          {elementos.map((e) => (
+            <li key={e.nombre}>
+              <span>{e.nombre}</span>
+              <span className="barra-pista" aria-hidden="true">
+                <span className="barra-relleno" style={{ width: `${maximo > 0 ? (e.valor / maximo) * 100 : 0}%` }} />
+              </span>
+              <span className="barra-valor">{formatoValor(e.valor)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
-  return [...porId.values()].sort((a, b) => a.nombreCompleto.localeCompare(b.nombreCompleto));
 }
 
+## src\components\BarraSegmentada.jsx <a id="BarraSegmentada_jsx"></a>
+
+### Dependencies
+
+- `./Panel.css`
+
+import './Panel.css';
+
 /**
- * Datos de la persona con sesión iniciada, para armar su propia columna cuando no es administradora
- * (el back solo le deja ver su agenda y /studio/** es solo del administrador).
+ * Tarjeta con una barra dividida en tramos y una leyenda con el valor de cada uno.
+ * La leyenda lleva los números, así que el color no es lo único que distingue cada tramo.
  *
- * @returns {Promise<{ id: number, nombreCompleto: string } | null>}
+ * @param {{ titulo: string, tramos: Array<{ nombre: string, valor: number, color: string }>, formatoValor?: (n: number) => string }} props
  */
-export async function obtenerMiEsteticista() {
-  const perfil = await getJson('/acceso/perfil');
-  return perfil ? { id: perfil.id, nombreCompleto: perfil.nombreCompleto } : null;
+export default function BarraSegmentada({ titulo, tramos, formatoValor = String }) {
+  const total = tramos.reduce((suma, t) => suma + t.valor, 0);
+
+  return (
+    <div className="panel-tarjeta">
+      <h3>{titulo}</h3>
+      {total === 0 ? (
+        <p className="dato-detalle">Todavía no hay datos.</p>
+      ) : (
+        <>
+          <div className="segmentada" aria-hidden="true">
+            {tramos.map((t) => (
+              <span key={t.nombre} style={{ width: `${(t.valor / total) * 100}%`, background: t.color }} />
+            ))}
+          </div>
+          <ul className="leyenda">
+            {tramos.map((t) => (
+              <li key={t.nombre}>
+                <i style={{ background: t.color }} aria-hidden="true" />
+                {t.nombre} {formatoValor(t.valor)}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  );
 }
+
 ## src\api\cliente.js <a id="cliente_js"></a>
 
 const API_URL = (import.meta.env.VITE_API_URL).replace(/\/$/, '');
@@ -1571,83 +2080,42 @@ export async function getJson(ruta) {
   return respuesta.json();
 }
 
-## src\api\clientes.js <a id="clientes_js"></a>
+## src\pages\estados.js <a id="estados_js"></a>
 
-### Dependencies
+const TEXTOS_ESTADO = {
+  NO_ASISTIO: 'No asistió',
+};
 
-- `./cliente`
-
-import { borrar, getJson, postFormulario, putFormulario } from './cliente';
-
-/**
- * Devuelve la lista de clientes del estudio.
- *
- * @returns {Promise<Array<{ id: number, nombreCompleto: string, email: string, telefono: string, notas: string, saldoAFavor: number }>>}
- */
-export function listarClientes() {
-  return getJson('/clientes');
+/** 'SIN_CONFIRMAR' → 'Sin confirmar' */
+export function textoEstado(estado) {
+  if (TEXTOS_ESTADO[estado]) return TEXTOS_ESTADO[estado];
+  const texto = String(estado).toLowerCase().replace(/_/g, ' ');
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
-/**
- * Registra un cliente nuevo.
- *
- * @param {{ nombreCompleto: string, email: string, telefono: string, notas: string }} datos
- */
-export function registrarCliente(datos) {
-  return postFormulario('/clientes/crear', datos);
+/** 'SIN_CONFIRMAR' → 'estado-sin-confirmar' (la clase de color en Agenda.css) */
+export function claseEstado(estado) {
+  return `estado-${String(estado).toLowerCase().replace(/_/g, '-')}`;
 }
 
-/**
- * Modifica los datos de un cliente.
- *
- * @param {number} id
- * @param {{ nombreCompleto: string, email: string, telefono: string, notas: string }} datos
- */
-export function modificarCliente(id, datos) {
-  return putFormulario(`/clientes/${id}`, datos);
+const DESTINOS_SENIA = {
+  SIN_SENIA: 'El turno no tenía seña',
+  SALDO_A_FAVOR: 'La seña quedó como saldo a favor de la clienta',
+  RETENIDA: 'La seña quedó retenida',
+  DEVUELTA: 'La seña se devolvió a la clienta',
+};
+
+/** Qué pasó con la seña de un turno cancelado o con inasistencia. */
+export function textoDestinoSenia(destino) {
+  return DESTINOS_SENIA[destino] ?? textoEstado(destino);
 }
 
-/**
- * Elimina un cliente.
- *
- * @param {number} id
- */
-export function eliminarCliente(id) {
-  return borrar(`/clientes/${id}`);
-}
-
-## eslint.config.js <a id="eslint_config_js"></a>
-
-### Dependencies
-
-- `@eslint/js`
-- `globals`
-- `eslint-plugin-react-hooks`
-- `eslint-plugin-react-refresh`
-- `eslint/config`
-
-import js from '@eslint/js'
-import globals from 'globals'
-import reactHooks from 'eslint-plugin-react-hooks'
-import reactRefresh from 'eslint-plugin-react-refresh'
-import { defineConfig, globalIgnores } from 'eslint/config'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{js,jsx}'],
-    extends: [
-      js.configs.recommended,
-      reactHooks.configs.flat.recommended,
-      reactRefresh.configs.vite,
-    ],
-    languageOptions: {
-      globals: globals.browser,
-      parserOptions: { ecmaFeatures: { jsx: true } },
-    },
-  },
-])
-
+/** Lo que puede elegir la administradora al marcar una inasistencia (la primera es la de por defecto). */
+export const DESTINOS_NO_ASISTIO = [
+  { valor: 'RETENIDA', texto: 'Retener la seña' },
+  { valor: 'DEVUELTA', texto: 'Devolver la seña a la clienta' },
+  { valor: 'SALDO_A_FAVOR', texto: 'Pasar la seña a saldo a favor' },
+];
 ## src\pages\fechas.js <a id="fechas_js"></a>
 
 // Ayudas para trabajar con fechas como texto 'YYYY-MM-DD' en hora local.
@@ -1692,6 +2160,184 @@ export function fechaLarga(texto) {
 /** Pasa minutos desde las 00:00 a 'HH:mm'. */
 export function aHora(minutos) {
   return `${dosDigitos(Math.floor(minutos / 60))}:${dosDigitos(minutos % 60)}`;
+}
+## src\main.jsx <a id="main_jsx"></a>
+
+### Dependencies
+
+- `react`
+- `react-dom/client`
+- `react-router-dom`
+- `./App.jsx`
+- `./index.css`
+
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { BrowserRouter } from 'react-router-dom'
+import './index.css'
+import App from './App.jsx'
+
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
+  </StrictMode>,
+)
+
+## src\components\Logo.jsx <a id="Logo_jsx"></a>
+
+### Dependencies
+
+- `./MenuLateral.css`
+
+import './MenuLateral.css';
+
+export default function Logo() {
+  return <img className="logo" src="/kina-logo.png" alt="Kina Studio" />;
+}
+
+## src\api\esteticistas.js <a id="esteticistas_js"></a>
+
+### Dependencies
+
+- `./cliente`
+
+import { getJson } from './cliente';
+
+/**
+ * Esteticistas que figuran como habilitadas en algún servicio, sin repetir y ordenadas por nombre.
+ * Son las columnas de la agenda del administrador. (El back no tiene un endpoint solo de
+ * esteticistas: /studio/vistaConectada trae a todos los usuarios, incluida la administradora.)
+ *
+ * @param {Array<{ esteticistasHabilitadas: Array<{ id: number, nombreCompleto: string }> }>} servicios
+ * @returns {Array<{ id: number, nombreCompleto: string }>}
+ */
+export function esteticistasDeServicios(servicios) {
+  const porId = new Map();
+  servicios.forEach((s) =>
+    s.esteticistasHabilitadas.forEach((e) => porId.set(e.id, { id: e.id, nombreCompleto: e.nombreCompleto })),
+  );
+  return [...porId.values()].sort((a, b) => a.nombreCompleto.localeCompare(b.nombreCompleto));
+}
+
+/**
+ * Datos de la persona con sesión iniciada, para armar su propia columna cuando no es administradora
+ * (el back solo le deja ver su agenda y /studio/** es solo del administrador).
+ *
+ * @returns {Promise<{ id: number, nombreCompleto: string } | null>}
+ */
+export async function obtenerMiEsteticista() {
+  const perfil = await getJson('/acceso/perfil');
+  return perfil ? { id: perfil.id, nombreCompleto: perfil.nombreCompleto } : null;
+}
+## eslint.config.js <a id="eslint_config_js"></a>
+
+### Dependencies
+
+- `@eslint/js`
+- `globals`
+- `eslint-plugin-react-hooks`
+- `eslint-plugin-react-refresh`
+- `eslint/config`
+
+import js from '@eslint/js'
+import globals from 'globals'
+import reactHooks from 'eslint-plugin-react-hooks'
+import reactRefresh from 'eslint-plugin-react-refresh'
+import { defineConfig, globalIgnores } from 'eslint/config'
+
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{js,jsx}'],
+    extends: [
+      js.configs.recommended,
+      reactHooks.configs.flat.recommended,
+      reactRefresh.configs.vite,
+    ],
+    languageOptions: {
+      globals: globals.browser,
+      parserOptions: { ecmaFeatures: { jsx: true } },
+    },
+  },
+])
+
+## src\pages\Login.jsx <a id="Login_jsx"></a>
+
+### Dependencies
+
+- `react`
+- `../api/acceso`
+- `./Login.css`
+
+import { useState } from 'react';
+import { iniciarSesion, obtenerSesion } from '../api/acceso';
+import './Login.css';
+
+export default function Login({ alIniciarSesion, alOlvidarPassword }) {
+  const [nombreUsuario, setNombreUsuario] = useState('');
+  const [password, setPassword] = useState('');
+  const [enviando, setEnviando] = useState(false);
+  const [mensajeError, setMensajeError] = useState('');
+
+  async function alEnviar(evento) {
+    evento.preventDefault();
+    setMensajeError('');
+    setEnviando(true);
+
+    try {
+      await iniciarSesion(nombreUsuario, password);
+      const sesion = await obtenerSesion();
+      if (!sesion) {
+        throw new Error('No se pudo iniciar la sesión.');
+      }
+      // Al avisarle a App, esta pantalla se reemplaza por la siguiente
+      alIniciarSesion(sesion);
+    } catch (error) {
+      setMensajeError(error instanceof Error ? error.message : 'Ocurrió un error inesperado.');
+      setEnviando(false);
+    }
+  }
+
+  return (
+    <main className="login">
+      <h1>Kina Studio</h1>
+      <h2>Iniciar sesión</h2>
+
+      <form onSubmit={alEnviar}>
+        <label htmlFor="nombreUsuario">Usuario</label>
+        <input
+          id="nombreUsuario"
+          type="text"
+          value={nombreUsuario}
+          onChange={(evento) => setNombreUsuario(evento.target.value)}
+          autoComplete="username"
+          required
+        />
+
+        <label htmlFor="password">Contraseña</label>
+        <input
+          id="password"
+          type="password"
+          value={password}
+          onChange={(evento) => setPassword(evento.target.value)}
+          autoComplete="current-password"
+          required
+        />
+
+        <button type="submit" disabled={enviando}>
+          {enviando ? 'Ingresando…' : 'Ingresar'}
+        </button>
+      </form>
+
+      <button type="button" className="enlace" onClick={alOlvidarPassword}>
+        ¿Olvidaste tu contraseña?
+      </button>
+
+      {mensajeError && <p className="mensaje mensaje-error" role="alert">{mensajeError}</p>}
+    </main>
+  );
 }
 ## src\pages\FormularioCliente.jsx <a id="FormularioCliente_jsx"></a>
 
@@ -1813,186 +2459,59 @@ export function aLista(respuesta, idComando) {
   return Array.isArray(comando?.parametro) ? comando.parametro : [];
 }
 
-## src\pages\ListaClientes.jsx <a id="ListaClientes_jsx"></a>
+## src\api\material.js <a id="material_js"></a>
 
 ### Dependencies
 
-- `react`
-- `react-router-dom`
-- `../api/clientes`
+- `./cliente`
 
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { eliminarCliente, listarClientes } from '../api/clientes';
+import { borrar, getJson, postFormulario, putFormulario } from './cliente';
 
-export default function ListaClientes() {
-  const navigate = useNavigate();
-  const [clientes, setClientes] = useState([]);
-  const [mensajeOk, setMensajeOk] = useState('');
-  const [mensajeError, setMensajeError] = useState('');
+//categorías que acepta el back (enum Categoria), por el momento lo dejamos así y después vemos
+export const CATEGORIAS = [
+  { valor: 'NAILS', texto: 'Nails' },
+  { valor: 'LASHES', texto: 'Lashes' },
+  { valor: 'CEJAS', texto: 'Cejas' },
+  { valor: 'LIMPIEZA', texto: 'Limpieza' },
+];
 
-  function cargarClientes() {
-    listarClientes()
-      .then((lista) => setClientes(lista ?? []))
-      .catch((error) => setMensajeError(error.message));
-  }
-
-  useEffect(() => {
-    cargarClientes();
-  }, []);
-
-  async function alEliminar(cliente) {
-    const confirmado = window.confirm(
-      `¿Estás segura de que querés eliminar a "${cliente.nombreCompleto}"? Esta acción no se puede deshacer.`,
-    );
-    if (!confirmado) return;
-
-    setMensajeOk('');
-    setMensajeError('');
-    try {
-      await eliminarCliente(cliente.id);
-      setMensajeOk(`Cliente "${cliente.nombreCompleto}" eliminado.`);
-      cargarClientes();
-    } catch (error) {
-      setMensajeError(error instanceof Error ? error.message : 'Ocurrió un error inesperado.');
-    }
-  }
-
-  return (
-    <main className="clientes">
-      <div className="clientes-encabezado">
-        <h1>Clientes</h1>
-        <button type="button" className="boton-principal" onClick={() => navigate('/clientes/nuevo')}>
-          Registrar cliente nuevo
-        </button>
-      </div>
-
-      {mensajeOk && <p className="mensaje mensaje-ok" role="status">{mensajeOk}</p>}
-      {mensajeError && <p className="mensaje mensaje-error" role="alert">{mensajeError}</p>}
-
-      {clientes.length === 0 && !mensajeError && <p>Todavía no hay clientes.</p>}
-
-      {clientes.length > 0 && (
-        <table>
-          <thead>
-            <tr>
-              <th>Nombre</th>
-              <th>Teléfono</th>
-              <th>Mail</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            {clientes.map((c) => (
-              <tr key={c.id}>
-                <td>{c.nombreCompleto}</td>
-                <td>{c.telefono}</td>
-                <td>{c.email}</td>
-                <td className="acciones">
-                  <button type="button" className="boton-secundario" onClick={() => navigate(`/clientes/${c.id}/editar`)}>
-                    Modificar
-                  </button>
-                  <button type="button" className="boton-peligro" onClick={() => alEliminar(c)}>
-                    Eliminar
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </main>
-  );
+//devuelve el texto para mostrar de una categoría
+export function textoDeCategoria(valor) {
+  return CATEGORIAS.find((categoria) => categoria.valor === valor)?.texto ?? valor;
 }
 
-## src\components\Logo.jsx <a id="Logo_jsx"></a>
-
-### Dependencies
-
-- `./MenuLateral.css`
-
-import './MenuLateral.css';
-
-export default function Logo() {
-  return <img className="logo" src="/kina-logo.png" alt="Kina Studio" />;
+function aFormulario(material) {
+  return {
+    nombre: material.nombre,
+    stock: material.stock,
+    precioUnitario: material.precioUnitario,
+    marca: material.marca,
+    categoria: material.categoria,
+    umbralMinimo: material.umbralMinimo,
+  };
 }
 
-## src\pages\Login.jsx <a id="Login_jsx"></a>
-
-### Dependencies
-
-- `react`
-- `../api/acceso`
-- `./Login.css`
-
-import { useState } from 'react';
-import { iniciarSesion, obtenerSesion } from '../api/acceso';
-import './Login.css';
-
-export default function Login({ alIniciarSesion, alOlvidarPassword }) {
-  const [nombreUsuario, setNombreUsuario] = useState('');
-  const [password, setPassword] = useState('');
-  const [enviando, setEnviando] = useState(false);
-  const [mensajeError, setMensajeError] = useState('');
-
-  async function alEnviar(evento) {
-    evento.preventDefault();
-    setMensajeError('');
-    setEnviando(true);
-
-    try {
-      await iniciarSesion(nombreUsuario, password);
-      const sesion = await obtenerSesion();
-      if (!sesion) {
-        throw new Error('No se pudo iniciar la sesión.');
-      }
-      // Al avisarle a App, esta pantalla se reemplaza por la siguiente
-      alIniciarSesion(sesion);
-    } catch (error) {
-      setMensajeError(error instanceof Error ? error.message : 'Ocurrió un error inesperado.');
-      setEnviando(false);
-    }
+export async function listarMateriales() {
+  const respuesta = await getJson('/studio/materiales');
+  if (!respuesta) {
+    throw new Error('Tu sesión expiró. Volvé a iniciar sesión.');
   }
-
-  return (
-    <main className="login">
-      <h1>Kina Studio</h1>
-      <h2>Iniciar sesión</h2>
-
-      <form onSubmit={alEnviar}>
-        <label htmlFor="nombreUsuario">Usuario</label>
-        <input
-          id="nombreUsuario"
-          type="text"
-          value={nombreUsuario}
-          onChange={(evento) => setNombreUsuario(evento.target.value)}
-          autoComplete="username"
-          required
-        />
-
-        <label htmlFor="password">Contraseña</label>
-        <input
-          id="password"
-          type="password"
-          value={password}
-          onChange={(evento) => setPassword(evento.target.value)}
-          autoComplete="current-password"
-          required
-        />
-
-        <button type="submit" disabled={enviando}>
-          {enviando ? 'Ingresando…' : 'Ingresar'}
-        </button>
-      </form>
-
-      <button type="button" className="enlace" onClick={alOlvidarPassword}>
-        ¿Olvidaste tu contraseña?
-      </button>
-
-      {mensajeError && <p className="mensaje mensaje-error" role="alert">{mensajeError}</p>}
-    </main>
-  );
+  const comando = respuesta.commands?.find((item) => item.id === 'listarMateriales');
+  return comando?.parametro ?? [];
 }
+
+export function crearMaterial(material) {
+  return postFormulario('/studio/materiales/crear', aFormulario(material));
+}
+
+export function modificarMaterial(id, material) {
+  return putFormulario(`/studio/materiales/${id}`, aFormulario(material));
+}
+
+export function eliminarMaterial(id) {
+  return borrar(`/studio/materiales/${id}`);
+}
+
 ## src\pages\Materiales.jsx <a id="Materiales_jsx"></a>
 
 ### Dependencies
@@ -2222,459 +2741,6 @@ export default function Materiales() {
         </>
       )}
     </main>
-  );
-}
-## src\api\material.js <a id="material_js"></a>
-
-### Dependencies
-
-- `./cliente`
-
-import { borrar, getJson, postFormulario, putFormulario } from './cliente';
-
-//categorías que acepta el back (enum Categoria), por el momento lo dejamos así y después vemos
-export const CATEGORIAS = [
-  { valor: 'NAILS', texto: 'Nails' },
-  { valor: 'LASHES', texto: 'Lashes' },
-  { valor: 'CEJAS', texto: 'Cejas' },
-  { valor: 'LIMPIEZA', texto: 'Limpieza' },
-];
-
-//devuelve el texto para mostrar de una categoría
-export function textoDeCategoria(valor) {
-  return CATEGORIAS.find((categoria) => categoria.valor === valor)?.texto ?? valor;
-}
-
-function aFormulario(material) {
-  return {
-    nombre: material.nombre,
-    stock: material.stock,
-    precioUnitario: material.precioUnitario,
-    marca: material.marca,
-    categoria: material.categoria,
-    umbralMinimo: material.umbralMinimo,
-  };
-}
-
-export async function listarMateriales() {
-  const respuesta = await getJson('/studio/materiales');
-  if (!respuesta) {
-    throw new Error('Tu sesión expiró. Volvé a iniciar sesión.');
-  }
-  const comando = respuesta.commands?.find((item) => item.id === 'listarMateriales');
-  return comando?.parametro ?? [];
-}
-
-export function crearMaterial(material) {
-  return postFormulario('/studio/materiales/crear', aFormulario(material));
-}
-
-export function modificarMaterial(id, material) {
-  return putFormulario(`/studio/materiales/${id}`, aFormulario(material));
-}
-
-export function eliminarMaterial(id) {
-  return borrar(`/studio/materiales/${id}`);
-}
-
-## src\main.jsx <a id="main_jsx"></a>
-
-### Dependencies
-
-- `react`
-- `react-dom/client`
-- `react-router-dom`
-- `./App.jsx`
-- `./index.css`
-
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
-import './index.css'
-import App from './App.jsx'
-
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
-  </StrictMode>,
-)
-
-## src\pages\MaterialFormulario.jsx <a id="MaterialFormulario_jsx"></a>
-
-### Dependencies
-
-- `react`
-- `../api/material`
-- `./Materiales.css`
-
-import { useState } from 'react';
-import { CATEGORIAS, crearMaterial, modificarMaterial } from '../api/material';
-import './Materiales.css';
-
-//convierte un material del back en los textos que se muestran en los campos
-function camposIniciales(material) {
-  if (!material) {
-    return { nombre: '', marca: '', categoria: '', stock: '0', precioUnitario: '', umbralMinimo: '0' };
-  }
-  return {
-    nombre: material.nombre,
-    marca: material.marca,
-    categoria: material.categoria,
-    stock: String(material.stock),
-    precioUnitario: String(material.precioUnitario),
-    umbralMinimo: String(material.umbralMinimo),
-  };
-}
-
-function validar(campos) {
-  if (campos.nombre.trim() === '') return 'El nombre es obligatorio.';
-  if (campos.marca.trim() === '') return 'La marca es obligatoria.';
-  return '';
-}
-
-/**
- * Formulario para crear un material (material = null) o modificar uno existente.
- * alGuardar recibe el mensaje de éxito; alCancelar vuelve a la lista sin guardar.
- * /
-export default function MaterialFormulario({ material, alGuardar, alCancelar }) {
-  const [campos, setCampos] = useState(() => camposIniciales(material));
-  const [enviando, setEnviando] = useState(false);
-  const [mensajeError, setMensajeError] = useState('');
-
-  function alCambiar(evento) {
-    const { name, value } = evento.target;
-    setCampos((anteriores) => ({ ...anteriores, [name]: value }));
-  }
-
-  async function alEnviar(evento) {
-    evento.preventDefault();
-    setMensajeError('');
-
-    const error = validar(campos);
-    if (error) {
-      setMensajeError(error);
-      return;
-    }
-
-    const datos = {
-      nombre: campos.nombre.trim(),
-      marca: campos.marca.trim(),
-      categoria: campos.categoria,
-      stock: campos.stock,
-      precioUnitario: campos.precioUnitario,
-      umbralMinimo: campos.umbralMinimo,
-    };
-
-    setEnviando(true);
-    try {
-      if (material) {
-        await modificarMaterial(material.id, datos);
-        alGuardar('Material modificado correctamente.');
-      } else {
-        await crearMaterial(datos);
-        alGuardar('Material creado correctamente.');
-      }
-    } catch (errorDelBack) {
-      setMensajeError(errorDelBack instanceof Error ? errorDelBack.message : 'Ocurrió un error inesperado.');
-      setEnviando(false);
-    }
-  }
-
-  return (
-    <main className="materiales materiales-formulario">
-      <h1>{material ? 'Modificar material' : 'Nuevo material'}</h1>
-
-      <form onSubmit={alEnviar} noValidate>
-        <label htmlFor="nombre">Nombre</label>
-        <input id="nombre" name="nombre" type="text" maxLength={100} value={campos.nombre} onChange={alCambiar} required />
-
-        <label htmlFor="marca">Marca</label>
-        <input id="marca" name="marca" type="text" maxLength={100} value={campos.marca} onChange={alCambiar} required />
-
-        <label htmlFor="categoria">Categoría</label>
-        <select id="categoria" name="categoria" value={campos.categoria} onChange={alCambiar} required>
-          <option value="">Elegí una categoría</option>
-          {CATEGORIAS.map((categoria) => (
-            <option key={categoria.valor} value={categoria.valor}>
-              {categoria.texto}
-            </option>
-          ))}
-        </select>
-
-        <label htmlFor="stock">Stock</label>
-        <input id="stock" name="stock" type="number" min="0" step="1" value={campos.stock} onChange={alCambiar} required />
-
-        <label htmlFor="precioUnitario">Precio unitario</label>
-        <input
-          id="precioUnitario"
-          name="precioUnitario"
-          type="number"
-          min="0"
-          max="99999999.99"
-          step="0.01"
-          value={campos.precioUnitario}
-          onChange={alCambiar}
-          required
-        />
-
-        <label htmlFor="umbralMinimo">Umbral mínimo de stock</label>
-        <input id="umbralMinimo" name="umbralMinimo" type="number" min="0" step="1" value={campos.umbralMinimo} onChange={alCambiar} required />
-        <small>Cuando el stock llega a este número o menos, el material aparece como "Stock bajo".</small>
-
-        <div className="botones-formulario">
-          <button type="submit" disabled={enviando}>
-            {enviando ? 'Guardando…' : 'Guardar'}
-          </button>
-          <button type="button" className="secundario" onClick={alCancelar} disabled={enviando}>
-            Cancelar
-          </button>
-        </div>
-      </form>
-
-      {mensajeError && <p className="mensaje mensaje-error" role="alert">{mensajeError}</p>}
-    </main>
-  );
-}
-## src\pages\PanelAdmin.jsx <a id="PanelAdmin_jsx"></a>
-
-### Dependencies
-
-- `react-router-dom`
-- `../api/material`
-- `../api/resumen`
-- `../api/turnos`
-- `../components/BarraSegmentada`
-- `../components/BarrasHorizontales`
-- `../components/MensajeCarga`
-- `../components/Seccion`
-- `../components/TarjetaDato`
-- `../components/TarjetaHoy`
-- `../hooks/useCarga`
-- `./Agenda`
-- `./fechas`
-- `./resumenDeHoy`
-- `../components/Panel.css`
-
-import { Link } from 'react-router-dom';
-import { listarMateriales } from '../api/material';
-import { obtenerResumenDelMes } from '../api/resumen';
-import { listarTurnos } from '../api/turnos';
-import BarraSegmentada from '../components/BarraSegmentada';
-import BarrasHorizontales from '../components/BarrasHorizontales';
-import MensajeCarga from '../components/MensajeCarga';
-import Seccion from '../components/Seccion';
-import TarjetaDato from '../components/TarjetaDato';
-import TarjetaHoy from '../components/TarjetaHoy';
-import { useCarga } from '../hooks/useCarga';
-import '../components/Panel.css';
-import Agenda from './Agenda';
-import { hoy, sumarDias } from './fechas';
-import { contarSinConfirmar } from './resumenDeHoy';
-
-const formatoPlata = new Intl.NumberFormat('es-UY', {
-  style: 'currency',
-  currency: 'UYU',
-  maximumFractionDigits: 0,
-});
-
-//Colores de los tramos del gráfico de métodos de pago (el valor va también escrito en la leyenda)
-const COLORES_METODO = ['#8a4fff', '#2f9e8f', '#e0a030', '#6b6b80'];
-
-//Días hacia adelante que se miran para avisar de turnos sin confirmar
-const DIAS_SIN_CONFIRMAR = 7;
-
-//Funciones estables para useCarga (definidas fuera del componente)
-function cargarTurnos() {
-  const desde = hoy();
-  return listarTurnos(desde, sumarDias(desde, DIAS_SIN_CONFIRMAR));
-}
-
-function cargarMaterialesBajoUmbral() {
-  return listarMateriales().then((lista) => lista.filter((m) => m.stock <= m.umbralMinimo).length);
-}
-
-function FilaAtencion({ texto, valor, enlace }) {
-  return (
-    <li>
-      <span className="atencion-texto">{texto}</span>
-      <span className="atencion-valor">{valor}</span>
-      {enlace ? <Link to={enlace}>Ver</Link> : <span className="atencion-sin-enlace">Próximamente</span>}
-    </li>
-  );
-}
-
-function RequiereAtencion({ pendientes, turnos }) {
-  const { datos: materialesBajos } = useCarga(cargarMaterialesBajoUmbral);
-
-  return (
-    <ul className="atencion">
-      <FilaAtencion
-        texto={`Turnos sin confirmar en los próximos ${DIAS_SIN_CONFIRMAR} días`}
-        valor={turnos === null ? '…' : contarSinConfirmar(turnos)}
-        enlace="/agenda"
-      />
-      <FilaAtencion texto="Pagos atrasados de clientas" valor={formatoPlata.format(pendientes.pagosAtrasados)} />
-      <FilaAtencion
-        texto="Materiales bajo el umbral mínimo"
-        valor={materialesBajos === null ? '…' : materialesBajos}
-        enlace="/materiales"
-      />
-      <FilaAtencion texto="Sueldos pendientes de pago del período" valor={formatoPlata.format(pendientes.sueldosPendientes)} />
-    </ul>
-  );
-}
-
-function compararConMesAnterior(mes) {
-  const diferencia = mes.serviciosRealizados - mes.serviciosRealizadosMesAnterior;
-  if (diferencia === 0) return 'Igual que el mes pasado';
-  return `${diferencia > 0 ? '+' : ''}${diferencia} que el mes pasado`;
-}
-
-function ResumenDelMes({ resumen }) {
-  const { mes } = resumen;
-  return (
-    <>
-      <div className="panel-grilla">
-        <TarjetaDato titulo="Ingresos" valor={formatoPlata.format(mes.ingresos)} />
-        <TarjetaDato titulo="Egresos" valor={formatoPlata.format(mes.egresos)} />
-        <TarjetaDato titulo="Balance de caja" valor={formatoPlata.format(mes.ingresos - mes.egresos)} />
-        <TarjetaDato titulo="Saldo acumulado total" valor={formatoPlata.format(mes.saldoAcumulado)} />
-        <TarjetaDato titulo="Servicios realizados" valor={mes.serviciosRealizados} detalle={compararConMesAnterior(mes)} />
-      </div>
-
-      <div className="panel-grilla-ancha" style={{ marginTop: '0.9rem' }}>
-        <BarrasHorizontales
-          titulo="Ingresos por esteticista"
-          elementos={resumen.ingresosPorEsteticista}
-          formatoValor={(n) => formatoPlata.format(n)}
-        />
-        <BarrasHorizontales titulo="Servicios más pedidos" elementos={resumen.serviciosMasPedidos} />
-      </div>
-
-      <div style={{ marginTop: '0.9rem' }}>
-        <BarraSegmentada
-          titulo="Ingresos por método de pago"
-          tramos={resumen.ingresosPorMetodo.map((m, i) => ({ ...m, color: COLORES_METODO[i % COLORES_METODO.length] }))}
-          formatoValor={(n) => formatoPlata.format(n)}
-        />
-      </div>
-    </>
-  );
-}
-
-// Panel del administrador: lo de hoy, lo que requiere atención, el resumen del mes y la agenda de todas.
-// Turnos y materiales vienen del back; caja, pagos y sueldos son datos de ejemplo (ver api/resumen.js).
-export default function PanelAdmin() {
-  const { datos: resumen, error } = useCarga(obtenerResumenDelMes);
-  // Se piden una sola vez y se reparten entre "Hoy" y "Requiere atención"
-  const { datos: turnos, error: errorTurnos } = useCarga(cargarTurnos);
-
-  return (
-    <>
-      <main className="panel-contenedor">
-        <h1>Panel de gestión</h1>
-
-        <Seccion titulo="Hoy">
-          <TarjetaHoy turnos={turnos} error={errorTurnos} />
-        </Seccion>
-
-        {resumen === null ? (
-          <MensajeCarga datos={resumen} error={error} />
-        ) : (
-          <>
-            <Seccion titulo="Requiere atención">
-              <RequiereAtencion pendientes={resumen.pendientes} turnos={turnos} />
-            </Seccion>
-            <Seccion titulo="Este mes">
-              <ResumenDelMes resumen={resumen} />
-            </Seccion>
-          </>
-        )}
-      </main>
-      <Agenda esAdmin />
-    </>
-  );
-}
-
-## src\pages\ModificarCliente.jsx <a id="ModificarCliente_jsx"></a>
-
-### Dependencies
-
-- `react`
-- `react-router-dom`
-- `../api/clientes`
-- `./FormularioCliente`
-
-import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { listarClientes, modificarCliente } from '../api/clientes';
-import FormularioCliente from './FormularioCliente';
-
-export default function ModificarCliente() {
-  const { id } = useParams();
-  const navigate = useNavigate();
-  // undefined = cargando, null = no existe
-  const [cliente, setCliente] = useState(undefined);
-  const [errorCarga, setErrorCarga] = useState('');
-
-  useEffect(() => {
-    let activo = true;
-    listarClientes()
-      .then((lista) => {
-        if (activo) setCliente((lista ?? []).find((c) => String(c.id) === id) ?? null);
-      })
-      .catch((error) => {
-        if (activo) setErrorCarga(error instanceof Error ? error.message : 'Ocurrió un error inesperado.');
-      });
-    return () => {
-      activo = false;
-    };
-  }, [id]);
-
-  if (errorCarga) {
-    return (
-      <main className="clientes">
-        <p className="mensaje mensaje-error" role="alert">{errorCarga}</p>
-        <Link to="/clientes">← Volver a la lista</Link>
-      </main>
-    );
-  }
-
-  if (cliente === undefined) return <p className="cargando">Cargando…</p>;
-
-  if (cliente === null) {
-    return (
-      <main className="clientes">
-        <p>No se encontró el cliente.</p>
-        <Link to="/clientes">← Volver a la lista</Link>
-      </main>
-    );
-  }
-
-  //El formulario necesita textos pq los campos vacíos llegan como null
-  const datosIniciales = {
-    nombreCompleto: cliente.nombreCompleto ?? '',
-    email: cliente.email ?? '',
-    telefono: cliente.telefono ?? '',
-    notas: cliente.notas ?? '',
-  };
-
-  async function alGuardar(datos) {
-    await modificarCliente(cliente.id, datos);
-    return 'Los datos del cliente se guardaron correctamente.';
-  }
-
-  return (
-    <FormularioCliente
-      titulo="Modificar cliente"
-      datosIniciales={datosIniciales}
-      textoBoton="Guardar cambios"
-      textoEnviando="Guardando…"
-      alGuardar={alGuardar}
-      alVolver={() => navigate('/clientes')}
-    />
   );
 }
 ## src\pages\MaterialRuta.jsx <a id="MaterialRuta_jsx"></a>
@@ -2908,34 +2974,445 @@ export default function Materiales() {
     </main>
   );
 }
-## src\pages\RegistroCliente.jsx <a id="RegistroCliente_jsx"></a>
+## src\api\pagos.js <a id="pagos_js"></a>
+
+### Dependencies
+
+- `./cliente`
+
+import { postFormulario } from './cliente';
+
+// Métodos de pago que acepta el back (enum MetodoPago)
+export const METODOS_PAGO = [
+  { valor: 'EFECTIVO', texto: 'Efectivo' },
+  { valor: 'TRANSFERENCIA', texto: 'Transferencia' },
+  { valor: 'MERCADOPAGO', texto: 'Mercado Pago' },
+];
+
+function dosDigitos(numero) {
+  return String(numero).padStart(2, '0');
+}
+
+/** Fecha y hora actuales en hora local, como las espera el back: 'YYYY-MM-DDTHH:mm:ss'. */
+function ahoraLocal() {
+  const d = new Date();
+  const fecha = `${d.getFullYear()}-${dosDigitos(d.getMonth() + 1)}-${dosDigitos(d.getDate())}`;
+  const hora = `${dosDigitos(d.getHours())}:${dosDigitos(d.getMinutes())}:${dosDigitos(d.getSeconds())}`;
+  return `${fecha}T${hora}`;
+}
+
+/**
+ * Registra un pago de un turno (solo la administradora). La seña va en un turno sin confirmar y confirma el turno
+ * si llega al 50% del precio; el saldo va en un turno confirmado. Las reglas las controla el back.
+ *
+ * @param {{ idTurno: number, metodoPago: string, monto: number | string, tipo: 'SENA' | 'SALDO' }} datos
+ */
+export function registrarPago({ idTurno, metodoPago, monto, tipo }) {
+  return postFormulario('/pagos/registrarPago', {
+    metodoPago,
+    monto: String(monto),
+    fechaPago: ahoraLocal(),
+    tipo,
+    idTurno: String(idTurno),
+  });
+}
+
+## src\components\MensajeCarga.jsx <a id="MensajeCarga_jsx"></a>
+
+/** Mensaje mientras una sección carga o si falló; no muestra nada cuando ya hay datos. */
+export default function MensajeCarga({ datos, error }) {
+  if (error) return <p className="mensaje mensaje-error" role="alert">{error}</p>;
+  if (datos === null) return <p>Cargando…</p>;
+  return null;
+}
+
+## src\pages\MaterialFormulario.jsx <a id="MaterialFormulario_jsx"></a>
+
+### Dependencies
+
+- `react`
+- `../api/material`
+- `./Materiales.css`
+
+import { useState } from 'react';
+import { CATEGORIAS, crearMaterial, modificarMaterial } from '../api/material';
+import './Materiales.css';
+
+//convierte un material del back en los textos que se muestran en los campos
+function camposIniciales(material) {
+  if (!material) {
+    return { nombre: '', marca: '', categoria: '', stock: '0', precioUnitario: '', umbralMinimo: '0' };
+  }
+  return {
+    nombre: material.nombre,
+    marca: material.marca,
+    categoria: material.categoria,
+    stock: String(material.stock),
+    precioUnitario: String(material.precioUnitario),
+    umbralMinimo: String(material.umbralMinimo),
+  };
+}
+
+function validar(campos) {
+  if (campos.nombre.trim() === '') return 'El nombre es obligatorio.';
+  if (campos.marca.trim() === '') return 'La marca es obligatoria.';
+  return '';
+}
+
+/**
+ * Formulario para crear un material (material = null) o modificar uno existente.
+ * alGuardar recibe el mensaje de éxito; alCancelar vuelve a la lista sin guardar.
+ * /
+export default function MaterialFormulario({ material, alGuardar, alCancelar }) {
+  const [campos, setCampos] = useState(() => camposIniciales(material));
+  const [enviando, setEnviando] = useState(false);
+  const [mensajeError, setMensajeError] = useState('');
+
+  function alCambiar(evento) {
+    const { name, value } = evento.target;
+    setCampos((anteriores) => ({ ...anteriores, [name]: value }));
+  }
+
+  async function alEnviar(evento) {
+    evento.preventDefault();
+    setMensajeError('');
+
+    const error = validar(campos);
+    if (error) {
+      setMensajeError(error);
+      return;
+    }
+
+    const datos = {
+      nombre: campos.nombre.trim(),
+      marca: campos.marca.trim(),
+      categoria: campos.categoria,
+      stock: campos.stock,
+      precioUnitario: campos.precioUnitario,
+      umbralMinimo: campos.umbralMinimo,
+    };
+
+    setEnviando(true);
+    try {
+      if (material) {
+        await modificarMaterial(material.id, datos);
+        alGuardar('Material modificado correctamente.');
+      } else {
+        await crearMaterial(datos);
+        alGuardar('Material creado correctamente.');
+      }
+    } catch (errorDelBack) {
+      setMensajeError(errorDelBack instanceof Error ? errorDelBack.message : 'Ocurrió un error inesperado.');
+      setEnviando(false);
+    }
+  }
+
+  return (
+    <main className="materiales materiales-formulario">
+      <h1>{material ? 'Modificar material' : 'Nuevo material'}</h1>
+
+      <form onSubmit={alEnviar} noValidate>
+        <label htmlFor="nombre">Nombre</label>
+        <input id="nombre" name="nombre" type="text" maxLength={100} value={campos.nombre} onChange={alCambiar} required />
+
+        <label htmlFor="marca">Marca</label>
+        <input id="marca" name="marca" type="text" maxLength={100} value={campos.marca} onChange={alCambiar} required />
+
+        <label htmlFor="categoria">Categoría</label>
+        <select id="categoria" name="categoria" value={campos.categoria} onChange={alCambiar} required>
+          <option value="">Elegí una categoría</option>
+          {CATEGORIAS.map((categoria) => (
+            <option key={categoria.valor} value={categoria.valor}>
+              {categoria.texto}
+            </option>
+          ))}
+        </select>
+
+        <label htmlFor="stock">Stock</label>
+        <input id="stock" name="stock" type="number" min="0" step="1" value={campos.stock} onChange={alCambiar} required />
+
+        <label htmlFor="precioUnitario">Precio unitario</label>
+        <input
+          id="precioUnitario"
+          name="precioUnitario"
+          type="number"
+          min="0"
+          max="99999999.99"
+          step="0.01"
+          value={campos.precioUnitario}
+          onChange={alCambiar}
+          required
+        />
+
+        <label htmlFor="umbralMinimo">Umbral mínimo de stock</label>
+        <input id="umbralMinimo" name="umbralMinimo" type="number" min="0" step="1" value={campos.umbralMinimo} onChange={alCambiar} required />
+        <small>Cuando el stock llega a este número o menos, el material aparece como "Stock bajo".</small>
+
+        <div className="botones-formulario">
+          <button type="submit" disabled={enviando}>
+            {enviando ? 'Guardando…' : 'Guardar'}
+          </button>
+          <button type="button" className="secundario" onClick={alCancelar} disabled={enviando}>
+            Cancelar
+          </button>
+        </div>
+      </form>
+
+      {mensajeError && <p className="mensaje mensaje-error" role="alert">{mensajeError}</p>}
+    </main>
+  );
+}
+## src\components\MenuLateral.jsx <a id="MenuLateral_jsx"></a>
+
+### Dependencies
+
+- `react`
+- `react-router-dom`
+- `./Logo`
+- `./MenuLateral.css`
+
+import { useEffect, useRef } from 'react';
+import { NavLink } from 'react-router-dom';
+import Logo from './Logo';
+import './MenuLateral.css';
+
+const SELECTOR_FOCO = 'a[href], button:not([disabled])';
+
+function claseEnlace({ isActive }) {
+  return isActive ? 'activo' : undefined;
+}
+
+/**
+ * @param {{ abierto: boolean, alCerrar: () => void, enlaces: Array<{ to: string, texto: string }> }} props
+ */
+export default function MenuLateral({ abierto, alCerrar, enlaces }) {
+  const panelRef = useRef(null);
+  const botonCerrarRef = useRef(null);
+
+  useEffect(() => {
+    if (!abierto) return undefined;
+
+    const elementoAnterior = document.activeElement;
+    botonCerrarRef.current?.focus();
+    // El fondo de la página no se desplaza mientras el menú está abierto
+    const overflowAnterior = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    function alApretarTecla(evento) {
+      if (evento.key === 'Escape') {
+        alCerrar();
+        return;
+      }
+      if (evento.key !== 'Tab' || !panelRef.current) return;
+      // El Tab da la vuelta dentro del menú en lugar de salir hacia la página de atrás
+      const enfocables = panelRef.current.querySelectorAll(SELECTOR_FOCO);
+      const primero = enfocables[0];
+      const ultimo = enfocables[enfocables.length - 1];
+      if (evento.shiftKey && document.activeElement === primero) {
+        evento.preventDefault();
+        ultimo.focus();
+      } else if (!evento.shiftKey && document.activeElement === ultimo) {
+        evento.preventDefault();
+        primero.focus();
+      }
+    }
+    document.addEventListener('keydown', alApretarTecla);
+
+    return () => {
+      document.removeEventListener('keydown', alApretarTecla);
+      document.body.style.overflow = overflowAnterior;
+      elementoAnterior?.focus?.();
+    };
+  }, [abierto, alCerrar]);
+
+  if (!abierto) return null;
+
+  return (
+    <>
+      <div className="menu-fondo" onClick={alCerrar} aria-hidden="true" />
+      <aside className="menu-lateral" role="dialog" aria-modal="true" aria-label="Menú principal" ref={panelRef}>
+        <div className="menu-lateral-cabecera">
+          <Logo />
+          <button
+            type="button"
+            className="menu-lateral-cerrar"
+            aria-label="Cerrar menú"
+            onClick={alCerrar}
+            ref={botonCerrarRef}
+          >
+            ✕
+          </button>
+        </div>
+        <nav aria-label="Principal">
+          {enlaces.map((enlace) => (
+            <NavLink key={enlace.to} to={enlace.to} className={claseEnlace} onClick={alCerrar}>
+              {enlace.texto}
+            </NavLink>
+          ))}
+        </nav>
+      </aside>
+    </>
+  );
+}
+
+## src\pages\PanelAdmin.jsx <a id="PanelAdmin_jsx"></a>
 
 ### Dependencies
 
 - `react-router-dom`
-- `../api/clientes`
-- `./FormularioCliente`
+- `../api/material`
+- `../api/resumen`
+- `../api/turnos`
+- `../components/BarraSegmentada`
+- `../components/BarrasHorizontales`
+- `../components/MensajeCarga`
+- `../components/Seccion`
+- `../components/TarjetaDato`
+- `../components/TarjetaHoy`
+- `../hooks/useCarga`
+- `./Agenda`
+- `./fechas`
+- `./resumenDeHoy`
+- `../components/Panel.css`
 
-import { useNavigate } from 'react-router-dom';
-import { registrarCliente } from '../api/clientes';
-import FormularioCliente from './FormularioCliente';
+import { Link } from 'react-router-dom';
+import { listarMateriales } from '../api/material';
+import { obtenerResumenDelMes } from '../api/resumen';
+import { listarTurnos } from '../api/turnos';
+import BarraSegmentada from '../components/BarraSegmentada';
+import BarrasHorizontales from '../components/BarrasHorizontales';
+import MensajeCarga from '../components/MensajeCarga';
+import Seccion from '../components/Seccion';
+import TarjetaDato from '../components/TarjetaDato';
+import TarjetaHoy from '../components/TarjetaHoy';
+import { useCarga } from '../hooks/useCarga';
+import '../components/Panel.css';
+import Agenda from './Agenda';
+import { hoy, sumarDias } from './fechas';
+import { contarSinConfirmar } from './resumenDeHoy';
 
-export default function RegistroCliente() {
-  const navigate = useNavigate();
+const formatoPlata = new Intl.NumberFormat('es-UY', {
+  style: 'currency',
+  currency: 'UYU',
+  maximumFractionDigits: 0,
+});
 
-  async function alGuardar(datos) {
-    await registrarCliente(datos);
-    return `Cliente "${datos.nombreCompleto}" registrado correctamente.`;
-  }
+//Colores de los tramos del gráfico de métodos de pago (el valor va también escrito en la leyenda)
+const COLORES_METODO = ['#8a4fff', '#2f9e8f', '#e0a030', '#6b6b80'];
+
+//Días hacia adelante que se miran para avisar de turnos sin confirmar
+const DIAS_SIN_CONFIRMAR = 7;
+
+//Funciones estables para useCarga (definidas fuera del componente)
+function cargarTurnos() {
+  const desde = hoy();
+  return listarTurnos(desde, sumarDias(desde, DIAS_SIN_CONFIRMAR));
+}
+
+function cargarMaterialesBajoUmbral() {
+  return listarMateriales().then((lista) => lista.filter((m) => m.stock <= m.umbralMinimo).length);
+}
+
+function FilaAtencion({ texto, valor, enlace }) {
+  return (
+    <li>
+      <span className="atencion-texto">{texto}</span>
+      <span className="atencion-valor">{valor}</span>
+      {enlace ? <Link to={enlace}>Ver</Link> : <span className="atencion-sin-enlace">Próximamente</span>}
+    </li>
+  );
+}
+
+function RequiereAtencion({ pendientes, turnos }) {
+  const { datos: materialesBajos } = useCarga(cargarMaterialesBajoUmbral);
 
   return (
-    <FormularioCliente
-      titulo="Registrar cliente"
-      textoBoton="Registrar"
-      textoEnviando="Registrando…"
-      alGuardar={alGuardar}
-      alVolver={() => navigate('/clientes')}
-    />
+    <ul className="atencion">
+      <FilaAtencion
+        texto={`Turnos sin confirmar en los próximos ${DIAS_SIN_CONFIRMAR} días`}
+        valor={turnos === null ? '…' : contarSinConfirmar(turnos)}
+        enlace="/agenda"
+      />
+      <FilaAtencion texto="Pagos atrasados de clientas" valor={formatoPlata.format(pendientes.pagosAtrasados)} />
+      <FilaAtencion
+        texto="Materiales bajo el umbral mínimo"
+        valor={materialesBajos === null ? '…' : materialesBajos}
+        enlace="/materiales"
+      />
+      <FilaAtencion texto="Sueldos pendientes de pago del período" valor={formatoPlata.format(pendientes.sueldosPendientes)} />
+    </ul>
+  );
+}
+
+function compararConMesAnterior(mes) {
+  const diferencia = mes.serviciosRealizados - mes.serviciosRealizadosMesAnterior;
+  if (diferencia === 0) return 'Igual que el mes pasado';
+  return `${diferencia > 0 ? '+' : ''}${diferencia} que el mes pasado`;
+}
+
+function ResumenDelMes({ resumen }) {
+  const { mes } = resumen;
+  return (
+    <>
+      <div className="panel-grilla">
+        <TarjetaDato titulo="Ingresos" valor={formatoPlata.format(mes.ingresos)} />
+        <TarjetaDato titulo="Egresos" valor={formatoPlata.format(mes.egresos)} />
+        <TarjetaDato titulo="Balance de caja" valor={formatoPlata.format(mes.ingresos - mes.egresos)} />
+        <TarjetaDato titulo="Saldo acumulado total" valor={formatoPlata.format(mes.saldoAcumulado)} />
+        <TarjetaDato titulo="Servicios realizados" valor={mes.serviciosRealizados} detalle={compararConMesAnterior(mes)} />
+      </div>
+
+      <div className="panel-grilla-ancha" style={{ marginTop: '0.9rem' }}>
+        <BarrasHorizontales
+          titulo="Ingresos por esteticista"
+          elementos={resumen.ingresosPorEsteticista}
+          formatoValor={(n) => formatoPlata.format(n)}
+        />
+        <BarrasHorizontales titulo="Servicios más pedidos" elementos={resumen.serviciosMasPedidos} />
+      </div>
+
+      <div style={{ marginTop: '0.9rem' }}>
+        <BarraSegmentada
+          titulo="Ingresos por método de pago"
+          tramos={resumen.ingresosPorMetodo.map((m, i) => ({ ...m, color: COLORES_METODO[i % COLORES_METODO.length] }))}
+          formatoValor={(n) => formatoPlata.format(n)}
+        />
+      </div>
+    </>
+  );
+}
+
+// Panel del administrador: lo de hoy, lo que requiere atención, el resumen del mes y la agenda de todas.
+// Turnos y materiales vienen del back; caja, pagos y sueldos son datos de ejemplo (ver api/resumen.js).
+export default function PanelAdmin() {
+  const { datos: resumen, error } = useCarga(obtenerResumenDelMes);
+  // Se piden una sola vez y se reparten entre "Hoy" y "Requiere atención"
+  const { datos: turnos, error: errorTurnos } = useCarga(cargarTurnos);
+
+  return (
+    <>
+      <main className="panel-contenedor">
+        <h1>Panel de gestión</h1>
+
+        <Seccion titulo="Hoy">
+          <TarjetaHoy turnos={turnos} error={errorTurnos} />
+        </Seccion>
+
+        {resumen === null ? (
+          <MensajeCarga datos={resumen} error={error} />
+        ) : (
+          <>
+            <Seccion titulo="Requiere atención">
+              <RequiereAtencion pendientes={resumen.pendientes} turnos={turnos} />
+            </Seccion>
+            <Seccion titulo="Este mes">
+              <ResumenDelMes resumen={resumen} />
+            </Seccion>
+          </>
+        )}
+      </main>
+      <Agenda esAdmin />
+    </>
   );
 }
 
@@ -3055,203 +3532,6 @@ export default function PanelEsteticista({ nombre }) {
       </main>
       <Agenda esAdmin={false} />
     </>
-  );
-}
-
-## src\components\MenuLateral.jsx <a id="MenuLateral_jsx"></a>
-
-### Dependencies
-
-- `react`
-- `react-router-dom`
-- `./Logo`
-- `./MenuLateral.css`
-
-import { useEffect, useRef } from 'react';
-import { NavLink } from 'react-router-dom';
-import Logo from './Logo';
-import './MenuLateral.css';
-
-const SELECTOR_FOCO = 'a[href], button:not([disabled])';
-
-function claseEnlace({ isActive }) {
-  return isActive ? 'activo' : undefined;
-}
-
-/**
- * @param {{ abierto: boolean, alCerrar: () => void, enlaces: Array<{ to: string, texto: string }> }} props
- */
-export default function MenuLateral({ abierto, alCerrar, enlaces }) {
-  const panelRef = useRef(null);
-  const botonCerrarRef = useRef(null);
-
-  useEffect(() => {
-    if (!abierto) return undefined;
-
-    const elementoAnterior = document.activeElement;
-    botonCerrarRef.current?.focus();
-    // El fondo de la página no se desplaza mientras el menú está abierto
-    const overflowAnterior = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    function alApretarTecla(evento) {
-      if (evento.key === 'Escape') {
-        alCerrar();
-        return;
-      }
-      if (evento.key !== 'Tab' || !panelRef.current) return;
-      // El Tab da la vuelta dentro del menú en lugar de salir hacia la página de atrás
-      const enfocables = panelRef.current.querySelectorAll(SELECTOR_FOCO);
-      const primero = enfocables[0];
-      const ultimo = enfocables[enfocables.length - 1];
-      if (evento.shiftKey && document.activeElement === primero) {
-        evento.preventDefault();
-        ultimo.focus();
-      } else if (!evento.shiftKey && document.activeElement === ultimo) {
-        evento.preventDefault();
-        primero.focus();
-      }
-    }
-    document.addEventListener('keydown', alApretarTecla);
-
-    return () => {
-      document.removeEventListener('keydown', alApretarTecla);
-      document.body.style.overflow = overflowAnterior;
-      elementoAnterior?.focus?.();
-    };
-  }, [abierto, alCerrar]);
-
-  if (!abierto) return null;
-
-  return (
-    <>
-      <div className="menu-fondo" onClick={alCerrar} aria-hidden="true" />
-      <aside className="menu-lateral" role="dialog" aria-modal="true" aria-label="Menú principal" ref={panelRef}>
-        <div className="menu-lateral-cabecera">
-          <Logo />
-          <button
-            type="button"
-            className="menu-lateral-cerrar"
-            aria-label="Cerrar menú"
-            onClick={alCerrar}
-            ref={botonCerrarRef}
-          >
-            ✕
-          </button>
-        </div>
-        <nav aria-label="Principal">
-          {enlaces.map((enlace) => (
-            <NavLink key={enlace.to} to={enlace.to} className={claseEnlace} onClick={alCerrar}>
-              {enlace.texto}
-            </NavLink>
-          ))}
-        </nav>
-      </aside>
-    </>
-  );
-}
-
-## src\pages\RegistroEsteticista.jsx <a id="RegistroEsteticista_jsx"></a>
-
-### Dependencies
-
-- `react`
-- `../api/acceso`
-- `./RegistroEsteticista.css`
-
-import { useState } from 'react';
-import { registrarEsteticista } from '../api/acceso';
-import './RegistroEsteticista.css';
-
-const DATOS_VACIOS = {
-  email: '',
-  nombreUsuario: '',
-  password: "[REDACTED]",
-  nombreCompleto: '',
-};
-
-export default function RegistroEsteticista() {
-  const [datos, setDatos] = useState(DATOS_VACIOS);
-  const [enviando, setEnviando] = useState(false);
-  const [mensajeOk, setMensajeOk] = useState('');
-  const [mensajeError, setMensajeError] = useState('');
-
-  function alCambiar(evento) {
-    const { name, value } = evento.target;
-    setDatos((anteriores) => ({ ...anteriores, [name]: value }));
-  }
-
-  async function alEnviar(evento) {
-    evento.preventDefault();
-    setMensajeOk('');
-    setMensajeError('');
-    setEnviando(true);
-
-    try {
-      await registrarEsteticista(datos);
-      setMensajeOk(`Esteticista "${datos.nombreCompleto}" registrada correctamente.`);
-      setDatos(DATOS_VACIOS);
-    } catch (error) {
-      setMensajeError(error instanceof Error ? error.message : 'Ocurrió un error inesperado.');
-    } finally {
-      setEnviando(false);
-    }
-  }
-
-  return (
-    <main className="registro">
-      <h1>Registrar esteticista</h1>
-
-      <form onSubmit={alEnviar}>
-        <label htmlFor="nombreCompleto">Nombre completo</label>
-        <input
-          id="nombreCompleto"
-          name="nombreCompleto"
-          type="text"
-          value={datos.nombreCompleto}
-          onChange={alCambiar}
-          required
-        />
-
-        <label htmlFor="email">Mail</label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          value={datos.email}
-          onChange={alCambiar}
-          required
-        />
-
-        <label htmlFor="nombreUsuario">Nombre de usuario</label>
-        <input
-          id="nombreUsuario"
-          name="nombreUsuario"
-          type="text"
-          value={datos.nombreUsuario}
-          onChange={alCambiar}
-          required
-        />
-
-        <label htmlFor="password">Contraseña</label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          value={datos.password}
-          onChange={alCambiar}
-          autoComplete="new-password"
-          required
-        />
-
-        <button type="submit" disabled={enviando}>
-          {enviando ? 'Registrando…' : 'Registrar'}
-        </button>
-      </form>
-
-      {mensajeOk && <p className="mensaje mensaje-ok" role="status">{mensajeOk}</p>}
-      {mensajeError && <p className="mensaje mensaje-error" role="alert">{mensajeError}</p>}
-    </main>
   );
 }
 
@@ -3377,33 +3657,85 @@ export default function Perfil({ nombreUsuario }) {
 }
 
 
-## src\components\MensajeCarga.jsx <a id="MensajeCarga_jsx"></a>
-
-/** Mensaje mientras una sección carga o si falló; no muestra nada cuando ya hay datos. */
-export default function MensajeCarga({ datos, error }) {
-  if (error) return <p className="mensaje mensaje-error" role="alert">{error}</p>;
-  if (datos === null) return <p>Cargando…</p>;
-  return null;
-}
-
-## src\components\Seccion.jsx <a id="Seccion_jsx"></a>
+## src\pages\ModificarCliente.jsx <a id="ModificarCliente_jsx"></a>
 
 ### Dependencies
 
-- `./Panel.css`
+- `react`
+- `react-router-dom`
+- `../api/clientes`
+- `./FormularioCliente`
 
-import './Panel.css';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { listarClientes, modificarCliente } from '../api/clientes';
+import FormularioCliente from './FormularioCliente';
 
-/** Bloque de un panel con un título de sección arriba. */
-export default function Seccion({ titulo, children }) {
+export default function ModificarCliente() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  // undefined = cargando, null = no existe
+  const [cliente, setCliente] = useState(undefined);
+  const [errorCarga, setErrorCarga] = useState('');
+
+  useEffect(() => {
+    let activo = true;
+    listarClientes()
+      .then((lista) => {
+        if (activo) setCliente((lista ?? []).find((c) => String(c.id) === id) ?? null);
+      })
+      .catch((error) => {
+        if (activo) setErrorCarga(error instanceof Error ? error.message : 'Ocurrió un error inesperado.');
+      });
+    return () => {
+      activo = false;
+    };
+  }, [id]);
+
+  if (errorCarga) {
+    return (
+      <main className="clientes">
+        <p className="mensaje mensaje-error" role="alert">{errorCarga}</p>
+        <Link to="/clientes">← Volver a la lista</Link>
+      </main>
+    );
+  }
+
+  if (cliente === undefined) return <p className="cargando">Cargando…</p>;
+
+  if (cliente === null) {
+    return (
+      <main className="clientes">
+        <p>No se encontró el cliente.</p>
+        <Link to="/clientes">← Volver a la lista</Link>
+      </main>
+    );
+  }
+
+  //El formulario necesita textos pq los campos vacíos llegan como null
+  const datosIniciales = {
+    nombreCompleto: cliente.nombreCompleto ?? '',
+    email: cliente.email ?? '',
+    telefono: cliente.telefono ?? '',
+    notas: cliente.notas ?? '',
+  };
+
+  async function alGuardar(datos) {
+    await modificarCliente(cliente.id, datos);
+    return 'Los datos del cliente se guardaron correctamente.';
+  }
+
   return (
-    <section className="panel-seccion">
-      <h2>{titulo}</h2>
-      {children}
-    </section>
+    <FormularioCliente
+      titulo="Modificar cliente"
+      datosIniciales={datosIniciales}
+      textoBoton="Guardar cambios"
+      textoEnviando="Guardando…"
+      alGuardar={alGuardar}
+      alVolver={() => navigate('/clientes')}
+    />
   );
 }
-
 ## src\api\resumen.js <a id="resumen_js"></a>
 
 /**
@@ -3473,94 +3805,7 @@ export async function obtenerMisCobros() {
   return { totalDelMes: 14200, propinasDelMes: 1350, pendienteDeCobrar: 4800 };
 }
 
-## src\pages\resumenDeHoy.js <a id="resumenDeHoy_js"></a>
-
-### Dependencies
-
-- `../api/turnos`
-
-import { aMinutos } from '../api/turnos';
-
-/**
- * Resume los turnos de hoy: cuántos hay, cuántos se realizaron y cuál es el próximo.
- * Los cancelados no cuentan. El próximo es el primero que empieza desde la hora actual
- * y todavía no se marcó como realizado ni como inasistencia.
- *
- * @param {Array} turnosDeHoy turnos normalizados de un solo día
- * @param {number} ahoraEnMinutos minutos desde las 00:00
- */
-export function resumirHoy(turnosDeHoy, ahoraEnMinutos) {
-  const vigentes = turnosDeHoy
-    .filter((t) => t.estado !== 'CANCELADO')
-    .sort((a, b) => aMinutos(a.hora) - aMinutos(b.hora));
-
-  const proximo =
-    vigentes.find(
-      (t) => aMinutos(t.hora) >= ahoraEnMinutos && t.estado !== 'REALIZADO' && t.estado !== 'NO_ASISTIO',
-    ) ?? null;
-
-  return {
-    total: vigentes.length,
-    realizados: vigentes.filter((t) => t.estado === 'REALIZADO').length,
-    proximo,
-  };
-}
-
-/** Cantidad de turnos que están sin confirmar (seña sin pagar). */
-export function contarSinConfirmar(turnos) {
-  return turnos.filter((t) => t.estado === 'SIN_CONFIRMAR').length;
-}
-
-## src\pages\resumenDelMes.js <a id="resumenDelMes_js"></a>
-
-### Dependencies
-
-- `./fechas`
-
-import { aFecha, aTexto, sumarDias } from './fechas';
-
-/** Días hacia adelante que cuentan como "esta semana" para avisar de turnos sin confirmar. */
-export const DIAS_SEMANA = 7;
-
-/**
- * Rango de fechas a pedir al back para armar el panel: desde el primer día del mes anterior
- * (para comparar) hasta fin de mes o el final de la semana, lo que llegue más lejos.
- * /
-export function rangoDeConsulta(hoyTexto) {
-  const h = aFecha(hoyTexto);
-  const inicioMesAnterior = aTexto(new Date(h.getFullYear(), h.getMonth() - 1, 1));
-  const finDeMes = aTexto(new Date(h.getFullYear(), h.getMonth() + 1, 0));
-  const finDeSemana = sumarDias(hoyTexto, DIAS_SEMANA);
-  return { desde: inicioMesAnterior, hasta: finDeMes > finDeSemana ? finDeMes : finDeSemana };
-}
-
-/**
- * Cuenta turnos del mes en curso y del mes anterior a partir de los turnos del rango de consulta.
- * Las fechas son texto 'YYYY-MM-DD', así que se comparan como texto.
- *
- * @param {Array} turnos turnos normalizados
- * @param {string} hoyTexto fecha de hoy 'YYYY-MM-DD'
- */
-export function resumirMes(turnos, hoyTexto) {
-  const h = aFecha(hoyTexto);
-  const mes = hoyTexto.slice(0, 7);
-  const mesAnterior = aTexto(new Date(h.getFullYear(), h.getMonth() - 1, 1)).slice(0, 7);
-  const finDeSemana = sumarDias(hoyTexto, DIAS_SEMANA);
-
-  const contar = (filtro) => turnos.filter(filtro).length;
-  return {
-    realizados: contar((t) => t.fecha.startsWith(mes) && t.estado === 'REALIZADO'),
-    realizadosMesAnterior: contar((t) => t.fecha.startsWith(mesAnterior) && t.estado === 'REALIZADO'),
-    canceladosOAusencias: contar(
-      (t) => t.fecha.startsWith(mes) && (t.estado === 'CANCELADO' || t.estado === 'NO_ASISTIO'),
-    ),
-    sinConfirmarEstaSemana: contar(
-      (t) => t.estado === 'SIN_CONFIRMAR' && t.fecha >= hoyTexto && t.fecha <= finDeSemana,
-    ),
-  };
-}
-
-## src\components\TarjetaDato.jsx <a id="TarjetaDato_jsx"></a>
+## src\components\Seccion.jsx <a id="Seccion_jsx"></a>
 
 ### Dependencies
 
@@ -3568,14 +3813,117 @@ export function resumirMes(turnos, hoyTexto) {
 
 import './Panel.css';
 
-/** Tarjeta con un título chico, un valor grande y, si hay, una línea de detalle abajo. */
-export default function TarjetaDato({ titulo, valor, detalle }) {
+/** Bloque de un panel con un título de sección arriba. */
+export default function Seccion({ titulo, children }) {
   return (
-    <div className="panel-tarjeta">
-      <span className="dato-titulo">{titulo}</span>
-      <strong className="dato-valor">{valor}</strong>
-      {detalle && <span className="dato-detalle">{detalle}</span>}
-    </div>
+    <section className="panel-seccion">
+      <h2>{titulo}</h2>
+      {children}
+    </section>
+  );
+}
+
+## src\pages\RegistroEsteticista.jsx <a id="RegistroEsteticista_jsx"></a>
+
+### Dependencies
+
+- `react`
+- `../api/acceso`
+- `./RegistroEsteticista.css`
+
+import { useState } from 'react';
+import { registrarEsteticista } from '../api/acceso';
+import './RegistroEsteticista.css';
+
+const DATOS_VACIOS = {
+  email: '',
+  nombreUsuario: '',
+  password: "[REDACTED]",
+  nombreCompleto: '',
+};
+
+export default function RegistroEsteticista() {
+  const [datos, setDatos] = useState(DATOS_VACIOS);
+  const [enviando, setEnviando] = useState(false);
+  const [mensajeOk, setMensajeOk] = useState('');
+  const [mensajeError, setMensajeError] = useState('');
+
+  function alCambiar(evento) {
+    const { name, value } = evento.target;
+    setDatos((anteriores) => ({ ...anteriores, [name]: value }));
+  }
+
+  async function alEnviar(evento) {
+    evento.preventDefault();
+    setMensajeOk('');
+    setMensajeError('');
+    setEnviando(true);
+
+    try {
+      await registrarEsteticista(datos);
+      setMensajeOk(`Esteticista "${datos.nombreCompleto}" registrada correctamente.`);
+      setDatos(DATOS_VACIOS);
+    } catch (error) {
+      setMensajeError(error instanceof Error ? error.message : 'Ocurrió un error inesperado.');
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  return (
+    <main className="registro">
+      <h1>Registrar esteticista</h1>
+
+      <form onSubmit={alEnviar}>
+        <label htmlFor="nombreCompleto">Nombre completo</label>
+        <input
+          id="nombreCompleto"
+          name="nombreCompleto"
+          type="text"
+          value={datos.nombreCompleto}
+          onChange={alCambiar}
+          required
+        />
+
+        <label htmlFor="email">Mail</label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          value={datos.email}
+          onChange={alCambiar}
+          required
+        />
+
+        <label htmlFor="nombreUsuario">Nombre de usuario</label>
+        <input
+          id="nombreUsuario"
+          name="nombreUsuario"
+          type="text"
+          value={datos.nombreUsuario}
+          onChange={alCambiar}
+          required
+        />
+
+        <label htmlFor="password">Contraseña</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          value={datos.password}
+          onChange={alCambiar}
+          autoComplete="new-password"
+          required
+        />
+
+        <button type="submit" disabled={enviando}>
+          {enviando ? 'Registrando…' : 'Registrar'}
+        </button>
+      </form>
+
+      {mensajeOk && <p className="mensaje mensaje-ok" role="status">{mensajeOk}</p>}
+      {mensajeError && <p className="mensaje mensaje-error" role="alert">{mensajeError}</p>}
+    </main>
   );
 }
 
@@ -3629,70 +3977,33 @@ export function eliminarServicio(id) {
   return borrar(`/studio/servicios/${id}`);
 }
 
-## src\pages\ServicioRuta.jsx <a id="ServicioRuta_jsx"></a>
+## src\pages\RegistroCliente.jsx <a id="RegistroCliente_jsx"></a>
 
 ### Dependencies
 
-- `react`
 - `react-router-dom`
-- `../api/servicio`
-- `./ServicioFormulario`
-- `./Materiales.css`
+- `../api/clientes`
+- `./FormularioCliente`
 
-import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { listarServicios } from '../api/servicio';
-import ServicioFormulario from './ServicioFormulario';
-import './Materiales.css';
+import { useNavigate } from 'react-router-dom';
+import { registrarCliente } from '../api/clientes';
+import FormularioCliente from './FormularioCliente';
 
-//Ruta del formulario de servicio: /servicios/nuevo (alta) o /servicios/:id/editar (modificación)
-export default function ServicioRuta() {
-  const { id } = useParams();
+export default function RegistroCliente() {
   const navigate = useNavigate();
-  // undefined = cargando, null = no existe, objeto = servicio a modificar
-  const [servicio, setServicio] = useState(id ? undefined : null);
-  const [errorCarga, setErrorCarga] = useState('');
 
-  useEffect(() => {
-    if (!id) return undefined;
-    let activo = true;
-    listarServicios()
-      .then((lista) => {
-        if (activo) setServicio(lista.find((m) => String(m.id) === id) ?? null);
-      })
-      .catch((error) => {
-        if (activo) setErrorCarga(error instanceof Error ? error.message : 'Ocurrió un error inesperado.');
-      });
-    return () => {
-      activo = false;
-    };
-  }, [id]);
-
-  if (errorCarga) {
-    return (
-      <main className="materiales">
-        <p className="mensaje mensaje-error" role="alert">{errorCarga}</p>
-        <Link to="/servicios">← Volver a la lista</Link>
-      </main>
-    );
-  }
-
-  if (servicio === undefined) return <p className="cargando">Cargando…</p>;
-
-  if (id && servicio === null) {
-    return (
-      <main className="materiales">
-        <p>No se encontró el servicio.</p>
-        <Link to="/servicios">← Volver a la lista</Link>
-      </main>
-    );
+  async function alGuardar(datos) {
+    await registrarCliente(datos);
+    return `Cliente "${datos.nombreCompleto}" registrado correctamente.`;
   }
 
   return (
-    <ServicioFormulario
-      servicio={servicio}
-      alGuardar={(mensajeOk) => navigate('/servicios', { state: { mensajeOk } })}
-      alCancelar={() => navigate('/servicios')}
+    <FormularioCliente
+      titulo="Registrar cliente"
+      textoBoton="Registrar"
+      textoEnviando="Registrando…"
+      alGuardar={alGuardar}
+      alVolver={() => navigate('/clientes')}
     />
   );
 }
@@ -3882,246 +4193,159 @@ export default function ServicioFormulario({ servicio, alGuardar, alCancelar }) 
   );
 }
 
-## src\pages\Servicios.jsx <a id="Servicios_jsx"></a>
+## src\pages\resumenDeHoy.js <a id="resumenDeHoy_js"></a>
+
+### Dependencies
+
+- `../api/turnos`
+
+import { aMinutos } from '../api/turnos';
+
+/**
+ * Resume los turnos de hoy: cuántos hay, cuántos se realizaron y cuál es el próximo.
+ * Los cancelados no cuentan. El próximo es el primero que empieza desde la hora actual
+ * y todavía no se marcó como realizado ni como inasistencia.
+ *
+ * @param {Array} turnosDeHoy turnos normalizados de un solo día
+ * @param {number} ahoraEnMinutos minutos desde las 00:00
+ */
+export function resumirHoy(turnosDeHoy, ahoraEnMinutos) {
+  const vigentes = turnosDeHoy
+    .filter((t) => t.estado !== 'CANCELADO')
+    .sort((a, b) => aMinutos(a.hora) - aMinutos(b.hora));
+
+  const proximo =
+    vigentes.find(
+      (t) => aMinutos(t.hora) >= ahoraEnMinutos && t.estado !== 'REALIZADO' && t.estado !== 'NO_ASISTIO',
+    ) ?? null;
+
+  return {
+    total: vigentes.length,
+    realizados: vigentes.filter((t) => t.estado === 'REALIZADO').length,
+    proximo,
+  };
+}
+
+/** Cantidad de turnos que están sin confirmar (seña sin pagar). */
+export function contarSinConfirmar(turnos) {
+  return turnos.filter((t) => t.estado === 'SIN_CONFIRMAR').length;
+}
+
+## src\pages\resumenDelMes.js <a id="resumenDelMes_js"></a>
+
+### Dependencies
+
+- `./fechas`
+
+import { aFecha, aTexto, sumarDias } from './fechas';
+
+/** Días hacia adelante que cuentan como "esta semana" para avisar de turnos sin confirmar. */
+export const DIAS_SEMANA = 7;
+
+/**
+ * Rango de fechas a pedir al back para armar el panel: desde el primer día del mes anterior
+ * (para comparar) hasta fin de mes o el final de la semana, lo que llegue más lejos.
+ * /
+export function rangoDeConsulta(hoyTexto) {
+  const h = aFecha(hoyTexto);
+  const inicioMesAnterior = aTexto(new Date(h.getFullYear(), h.getMonth() - 1, 1));
+  const finDeMes = aTexto(new Date(h.getFullYear(), h.getMonth() + 1, 0));
+  const finDeSemana = sumarDias(hoyTexto, DIAS_SEMANA);
+  return { desde: inicioMesAnterior, hasta: finDeMes > finDeSemana ? finDeMes : finDeSemana };
+}
+
+/**
+ * Cuenta turnos del mes en curso y del mes anterior a partir de los turnos del rango de consulta.
+ * Las fechas son texto 'YYYY-MM-DD', así que se comparan como texto.
+ *
+ * @param {Array} turnos turnos normalizados
+ * @param {string} hoyTexto fecha de hoy 'YYYY-MM-DD'
+ */
+export function resumirMes(turnos, hoyTexto) {
+  const h = aFecha(hoyTexto);
+  const mes = hoyTexto.slice(0, 7);
+  const mesAnterior = aTexto(new Date(h.getFullYear(), h.getMonth() - 1, 1)).slice(0, 7);
+  const finDeSemana = sumarDias(hoyTexto, DIAS_SEMANA);
+
+  const contar = (filtro) => turnos.filter(filtro).length;
+  return {
+    realizados: contar((t) => t.fecha.startsWith(mes) && t.estado === 'REALIZADO'),
+    realizadosMesAnterior: contar((t) => t.fecha.startsWith(mesAnterior) && t.estado === 'REALIZADO'),
+    canceladosOAusencias: contar(
+      (t) => t.fecha.startsWith(mes) && (t.estado === 'CANCELADO' || t.estado === 'NO_ASISTIO'),
+    ),
+    sinConfirmarEstaSemana: contar(
+      (t) => t.estado === 'SIN_CONFIRMAR' && t.fecha >= hoyTexto && t.fecha <= finDeSemana,
+    ),
+  };
+}
+
+## src\pages\ServicioRuta.jsx <a id="ServicioRuta_jsx"></a>
 
 ### Dependencies
 
 - `react`
 - `react-router-dom`
 - `../api/servicio`
+- `./ServicioFormulario`
 - `./Materiales.css`
 
 import { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { eliminarServicio, listarServicios } from '../api/servicio';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { listarServicios } from '../api/servicio';
+import ServicioFormulario from './ServicioFormulario';
 import './Materiales.css';
 
-const formatoPrecio = new Intl.NumberFormat('es-UY', { style: 'currency', currency: 'UYU' });
-
-function mensajeDe(error) {
-  return error instanceof Error ? error.message : 'Ocurrió un error inesperado.';
-}
-
-//junta los nombres de una lista en un texto, o un guion si está vacía
-function nombresDe(lista, campo) {
-  return lista.length === 0 ? '—' : lista.map((item) => item[campo]).join(', ');
-}
-
-export default function Servicios() {
+//Ruta del formulario de servicio: /servicios/nuevo (alta) o /servicios/:id/editar (modificación)
+export default function ServicioRuta() {
+  const { id } = useParams();
   const navigate = useNavigate();
-  const location = useLocation();
-  //null = todavía cargando la lista
-  const [servicios, setServicios] = useState(null);
+  // undefined = cargando, null = no existe, objeto = servicio a modificar
+  const [servicio, setServicio] = useState(id ? undefined : null);
   const [errorCarga, setErrorCarga] = useState('');
-  const [busqueda, setBusqueda] = useState('');
-  //si se llegó desde el formulario, trae el mensaje de éxito en el estado de la navegación
-  const [mensajeOk, setMensajeOk] = useState(location.state?.mensajeOk ?? '');
-  const [mensajeError, setMensajeError] = useState('');
-  //id del servicio que está pidiendo confirmación para eliminar
-  const [confirmandoId, setConfirmandoId] = useState(null);
-  const [eliminando, setEliminando] = useState(false);
 
-  //El mensaje ya se copió al estado local: se saca del historial para que no reaparezca al recargar
   useEffect(() => {
-    if (location.state?.mensajeOk) navigate(location.pathname, { replace: true, state: null });
-  }, [location, navigate]);
-
-  //lista que se carga al abrir la pantalla
-  useEffect(() => {
+    if (!id) return undefined;
     let activo = true;
     listarServicios()
       .then((lista) => {
-        if (activo) setServicios(lista);
+        if (activo) setServicio(lista.find((m) => String(m.id) === id) ?? null);
       })
       .catch((error) => {
-        if (activo) setErrorCarga(mensajeDe(error));
+        if (activo) setErrorCarga(error instanceof Error ? error.message : 'Ocurrió un error inesperado.');
       });
     return () => {
       activo = false;
     };
-  }, []);
+  }, [id]);
 
-  async function recargar() {
-    try {
-      setServicios(await listarServicios());
-      setErrorCarga('');
-    } catch (error) {
-      setErrorCarga(mensajeDe(error));
-    }
+  if (errorCarga) {
+    return (
+      <main className="materiales">
+        <p className="mensaje mensaje-error" role="alert">{errorCarga}</p>
+        <Link to="/servicios">← Volver a la lista</Link>
+      </main>
+    );
   }
 
-  async function alEliminar(servicio) {
-    setMensajeOk('');
-    setMensajeError('');
-    setEliminando(true);
-    try {
-      await eliminarServicio(servicio.id);
-      setConfirmandoId(null);
-      setMensajeOk(`Servicio "${servicio.nombre}" eliminado.`);
-      await recargar();
-    } catch (error) {
-      setMensajeError(mensajeDe(error));
-    } finally {
-      setEliminando(false);
-    }
-  }
+  if (servicio === undefined) return <p className="cargando">Cargando…</p>;
 
-  function abrirFormulario(servicio) {
-    navigate(servicio ? `/servicios/${servicio.id}/editar` : '/servicios/nuevo');
+  if (id && servicio === null) {
+    return (
+      <main className="materiales">
+        <p>No se encontró el servicio.</p>
+        <Link to="/servicios">← Volver a la lista</Link>
+      </main>
+    );
   }
-
-  const texto = busqueda.trim().toLowerCase();
-  const visibles = (servicios ?? []).filter(
-    (servicio) => texto === '' || servicio.nombre.toLowerCase().includes(texto),
-  );
 
   return (
-    <main className="materiales">
-      <div className="materiales-encabezado">
-        <h1>Servicios</h1>
-        <button type="button" onClick={() => abrirFormulario(null)}>
-          Nuevo servicio
-        </button>
-      </div>
-
-      {mensajeOk && <p className="mensaje mensaje-ok" role="status">{mensajeOk}</p>}
-      {mensajeError && <p className="mensaje mensaje-error" role="alert">{mensajeError}</p>}
-
-      {errorCarga && (
-        <p className="mensaje mensaje-error" role="alert">
-          {errorCarga}{' '}
-          <button type="button" className="enlace" onClick={recargar}>
-            Reintentar
-          </button>
-        </p>
-      )}
-
-      {servicios === null && !errorCarga && <p>Cargando servicios…</p>}
-
-      {servicios !== null && (
-        <>
-          <div className="materiales-filtros">
-            <input
-              type="search"
-              placeholder="Buscar por nombre"
-              aria-label="Buscar por nombre"
-              value={busqueda}
-              onChange={(evento) => setBusqueda(evento.target.value)}
-            />
-          </div>
-
-          {servicios.length === 0 ? (
-            <p>Todavía no hay servicios cargados. Usá "Nuevo servicio" para agregar el primero.</p>
-          ) : visibles.length === 0 ? (
-            <p>No hay servicios que coincidan con la búsqueda.</p>
-          ) : (
-            <div className="tabla-contenedor">
-              <table className="tabla-materiales">
-                <thead>
-                  <tr>
-                    <th>Nombre</th>
-                    <th className="numero">Duración</th>
-                    <th className="numero">Precio base</th>
-                    <th>Esteticistas habilitadas</th>
-                    <th>Materiales</th>
-                    <th>Acciones</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {visibles.map((servicio) => (
-                    <tr key={servicio.id}>
-                      <td>{servicio.nombre}</td>
-                      <td className="numero">{servicio.tiempoEstimado} min</td>
-                      <td className="numero">{formatoPrecio.format(servicio.precioBase)}</td>
-                      <td>{nombresDe(servicio.esteticistasHabilitadas, 'nombreCompleto')}</td>
-                      <td>{nombresDe(servicio.materiales, 'nombre')}</td>
-                      <td className="acciones">
-                        {confirmandoId === servicio.id ? (
-                          <>
-                            <span>¿Eliminar?</span>
-                            <button
-                              type="button"
-                              className="peligro"
-                              onClick={() => alEliminar(servicio)}
-                              disabled={eliminando}
-                            >
-                              {eliminando ? 'Eliminando…' : 'Sí, eliminar'}
-                            </button>
-                            <button
-                              type="button"
-                              className="secundario"
-                              onClick={() => setConfirmandoId(null)}
-                              disabled={eliminando}
-                            >
-                              No
-                            </button>
-                          </>
-                        ) : (
-                          <>
-                            <button type="button" className="secundario" onClick={() => abrirFormulario(servicio)}>
-                              Modificar
-                            </button>
-                            <button
-                              type="button"
-                              className="peligro-suave"
-                              onClick={() => {
-                                setMensajeOk('');
-                                setMensajeError('');
-                                setConfirmandoId(servicio.id);
-                              }}
-                            >
-                              Eliminar
-                            </button>
-                          </>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </>
-      )}
-    </main>
+    <ServicioFormulario
+      servicio={servicio}
+      alGuardar={(mensajeOk) => navigate('/servicios', { state: { mensajeOk } })}
+      alCancelar={() => navigate('/servicios')}
+    />
   );
-}
-## src\hooks\useCarga.js <a id="useCarga_js"></a>
-
-### Dependencies
-
-- `react`
-
-import { useEffect, useState } from 'react';
-
-/**
- * Ejecuta una función asíncrona al montar el componente y devuelve su resultado.
- * `cargar` tiene que ser estable (definida fuera del componente), si no se vuelve a pedir en cada render.
- *
- * @template T
- * @param {() => Promise<T>} cargar
- * @returns {{ datos: T | null, error: string }} datos es null mientras carga o si falló
- */
-export function useCarga(cargar) {
-  const [estado, setEstado] = useState({ datos: null, error: '' });
-
-  useEffect(() => {
-    let activo = true;
-    cargar()
-      .then((datos) => {
-        if (activo) setEstado({ datos, error: '' });
-      })
-      .catch((error) => {
-        if (activo) {
-          setEstado({ datos: null, error: error instanceof Error ? error.message : 'No se pudo cargar.' });
-        }
-      });
-    return () => {
-      activo = false;
-    };
-  }, [cargar]);
-
-  return estado;
 }
 
 ## src\components\TarjetaHoy.jsx <a id="TarjetaHoy_jsx"></a>
@@ -4187,14 +4411,24 @@ export default function TarjetaHoy({ turnos, error, mostrarEsteticista = true })
 ### Dependencies
 
 - `react`
-- `../api/turnos`
+- `../api/pagos`
 - `./estados`
 - `./fechas`
 
 import { useState } from 'react';
-import { ESTADOS_EDITABLES, cancelarTurno } from '../api/turnos';
-import { claseEstado, textoDestinoSenia, textoEstado } from './estados';
+import {
+  ESTADOS_EDITABLES,
+  cancelarTurno,
+  inicioDelTurno,
+  marcarNoAsistio,
+  montoPendiente,
+  seniaMinima,
+} from '../api/turnos';
+import { METODOS_PAGO, registrarPago } from '../api/pagos';
+import { DESTINOS_NO_ASISTIO, claseEstado, textoDestinoSenia, textoEstado } from './estados';
 import { fechaLarga } from './fechas';
+
+const HORAS_PARA_DEVOLVER_SENIA = 24;
 
 /** 'yyyy-MM-ddTHH:mm:ss.SSS' → 'dd/MM HH:mm' */
 function fechaHoraCorta(texto) {
@@ -4203,29 +4437,98 @@ function fechaHoraCorta(texto) {
   return `${dia}/${mes} ${hora.slice(0, 5)}`;
 }
 
+function plata(monto) {
+  return `$ ${monto}`;
+}
+
+function mensajeDe(error) {
+  return error instanceof Error ? error.message : 'Ocurrió un error inesperado.';
+}
+
 /**
- * Información de un turno y, si puedeCancelar, el botón para cancelarlo.
- * Los demás cambios de estado los hace el back; acá solo se pide la cancelación y se muestra su respuesta.
- * /
-export default function TurnoDetalle({ turno, puedeCancelar, alCambiar, alCerrar }) {
+ * Información de un turno. Si esAdmin, también permite registrar la seña o el saldo, marcar que la clienta no vino
+ * y cancelar el turno. Los cambios de estado los decide el back: acá solo se piden las acciones y se muestra el resultado
+ * (la seña del 50% confirma el turno; con todo pagado y el turno ya empezado pasa a realizado).
+ */
+export default function TurnoDetalle({ turno, esAdmin, alCambiar, alCerrar }) {
   const [devolverSenia, setDevolverSenia] = useState(false);
+  const [metodoPago, setMetodoPago] = useState(METODOS_PAGO[0].valor);
+  // '' = todavía no se tocó el monto: se muestra el sugerido
+  const [montoEditado, setMontoEditado] = useState('');
+  const [destinoNoAsistio, setDestinoNoAsistio] = useState(DESTINOS_NO_ASISTIO[0].valor);
   const [enviando, setEnviando] = useState(false);
+  const [mensajeOk, setMensajeOk] = useState('');
   const [mensajeError, setMensajeError] = useState('');
 
-  async function cancelar() {
+  const ahora = new Date();
+  const inicio = inicioDelTurno(turno);
+  const yaEmpezo = inicio <= ahora;
+  const precio = Number(turno.precioFinal);
+  const pendiente = montoPendiente(turno);
+  const tienePrecio = turno.precioFinal != null;
+
+  // La seña se paga con el turno sin confirmar y el saldo con el turno confirmado
+  const tipoPago = turno.estado === 'SIN_CONFIRMAR' ? 'SENA' : turno.estado === 'CONFIRMADO' ? 'SALDO' : null;
+  const seniaVencida =
+    tipoPago === 'SENA' && turno.fechaVencimientoSenia != null && new Date(turno.fechaVencimientoSenia) < ahora;
+  const sePuedePagar = esAdmin && tienePrecio && tipoPago !== null && pendiente > 0 && !seniaVencida;
+  const montoSugerido = tipoPago === 'SENA' ? Math.max(seniaMinima(precio) - turno.montoPagado, 0) : pendiente;
+  const monto = montoEditado !== '' ? montoEditado : String(montoSugerido);
+
+  const sePuedeMarcarNoAsistio = esAdmin && turno.estado === 'CONFIRMADO' && yaEmpezo && pendiente > 0;
+  const sePuedeCancelar = esAdmin && ESTADOS_EDITABLES.includes(turno.estado);
+  const tieneSenia = turno.montoPagado > 0;
+  const conAnticipacion = inicio - ahora > HORAS_PARA_DEVOLVER_SENIA * 60 * 60 * 1000;
+  const sePuedeDevolverSenia = tieneSenia && conAnticipacion;
+
+  async function ejecutar(accion, mensajeExito) {
+    setMensajeOk('');
     setMensajeError('');
     setEnviando(true);
     try {
-      await cancelarTurno(turno.id, devolverSenia);
+      await accion();
+      setMensajeOk(mensajeExito);
       alCambiar();
     } catch (error) {
-      setMensajeError(error instanceof Error ? error.message : 'Ocurrió un error inesperado.');
+      setMensajeError(mensajeDe(error));
     } finally {
       setEnviando(false);
     }
   }
 
-  const sePuedeCancelar = puedeCancelar && ESTADOS_EDITABLES.includes(turno.estado);
+  function mensajeDelPago(montoPagado) {
+    if (tipoPago === 'SENA') return 'Seña registrada: el turno quedó confirmado.';
+    if (montoPagado < pendiente) return 'Saldo registrado.';
+    return yaEmpezo
+      ? 'Saldo registrado: el turno quedó realizado.'
+      : 'Saldo registrado: el turno está pagado por completo y pasa a realizado cuando llegue su hora.';
+  }
+
+  async function pagar(evento) {
+    evento.preventDefault();
+    const montoPagado = Number(monto);
+    if (!(montoPagado > 0)) {
+      setMensajeOk('');
+      setMensajeError('El monto tiene que ser mayor a cero.');
+      return;
+    }
+    await ejecutar(async () => {
+      await registrarPago({ idTurno: turno.id, metodoPago, monto: montoPagado, tipo: tipoPago });
+      setMontoEditado('');
+    }, mensajeDelPago(montoPagado));
+  }
+
+  function noAsistio() {
+    const confirmado = window.confirm(
+      `¿Marcar que ${turno.clienteNombre} no asistió? ${textoDestinoSenia(destinoNoAsistio)}. Esta acción no se puede deshacer.`,
+    );
+    if (!confirmado) return;
+    ejecutar(() => marcarNoAsistio(turno.id, destinoNoAsistio), 'Turno marcado como no asistió.');
+  }
+
+  function cancelar() {
+    ejecutar(() => cancelarTurno(turno.id, sePuedeDevolverSenia && devolverSenia), 'Turno cancelado.');
+  }
 
   return (
     <section className="turno-detalle">
@@ -4271,45 +4574,151 @@ export default function TurnoDetalle({ turno, puedeCancelar, alCambiar, alCerrar
             <dd>{textoDestinoSenia(turno.destinoSenia)}</dd>
           </>
         )}
-        {turno.precioFinal != null && (
+        {tienePrecio && (
           <>
             <dt>Precio</dt>
-            <dd>$ {turno.precioFinal}</dd>
+            <dd>{plata(turno.precioFinal)}</dd>
+          </>
+        )}
+        {esAdmin && tienePrecio && (
+          <>
+            <dt>Pagado</dt>
+            <dd>{plata(turno.montoPagado)}</dd>
+            {['SIN_CONFIRMAR', 'CONFIRMADO'].includes(turno.estado) && (
+              <>
+                <dt>Falta pagar</dt>
+                <dd>{plata(pendiente)}</dd>
+              </>
+            )}
           </>
         )}
       </dl>
 
-      {sePuedeCancelar && (
-        <>
-          <label className="agenda-casilla" htmlFor="devolverSenia">
-            <input
-              id="devolverSenia"
-              type="checkbox"
-              checked={devolverSenia}
-              onChange={(evento) => setDevolverSenia(evento.target.checked)}
-            />
-            Se le devolvió la seña a la clienta
-          </label>
-          <p className="agenda-ayuda">
-            Solo si el turno tiene seña y se cancela con más de 24 horas. Si no se marca, la seña queda como saldo
-            a favor; con menos de 24 horas queda retenida.
-          </p>
-        </>
-      )}
-
+      {mensajeOk && <p className="mensaje mensaje-ok" role="status">{mensajeOk}</p>}
       {mensajeError && <p className="mensaje mensaje-error" role="alert">{mensajeError}</p>}
 
+      {esAdmin && seniaVencida && (
+        <p className="agenda-ayuda">
+          El plazo para pagar la seña venció: ya no se puede registrar y el turno se borra solo.
+        </p>
+      )}
+
+      {sePuedePagar && (
+        <form className="turno-formulario agenda-seccion" onSubmit={pagar}>
+          <h3>{tipoPago === 'SENA' ? 'Registrar seña' : 'Registrar saldo'}</h3>
+
+          <label htmlFor="metodoPago">Método de pago</label>
+          <select id="metodoPago" value={metodoPago} onChange={(evento) => setMetodoPago(evento.target.value)}>
+            {METODOS_PAGO.map((metodo) => (
+              <option key={metodo.valor} value={metodo.valor}>{metodo.texto}</option>
+            ))}
+          </select>
+
+          <label htmlFor="montoPago">Monto</label>
+          <input
+            id="montoPago"
+            type="number"
+            min="0.01"
+            max={pendiente}
+            step="0.01"
+            value={monto}
+            onChange={(evento) => setMontoEditado(evento.target.value)}
+            required
+          />
+          <p className="agenda-ayuda">
+            {tipoPago === 'SENA'
+              ? `La seña mínima es el 50% del precio (${plata(seniaMinima(precio))}); con eso el turno queda confirmado.`
+              : `Con el saldo completo (${plata(pendiente)}) el turno está pagado por completo.`}
+          </p>
+
+          <div className="agenda-acciones">
+            <button type="submit" className="boton-principal" disabled={enviando}>
+              {enviando ? 'Registrando…' : tipoPago === 'SENA' ? 'Registrar seña' : 'Registrar saldo'}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {esAdmin && turno.estado === 'CONFIRMADO' && yaEmpezo && pendiente === 0 && (
+        <p className="agenda-ayuda">
+          El turno está pagado por completo: pasa a realizado en la próxima revisión automática (cada hora).
+        </p>
+      )}
+
+      {sePuedeMarcarNoAsistio && (
+        <div className="turno-formulario agenda-seccion">
+          <h3>La clienta no asistió</h3>
+          <label htmlFor="destinoNoAsistio">Qué pasa con la seña</label>
+          <select
+            id="destinoNoAsistio"
+            value={destinoNoAsistio}
+            onChange={(evento) => setDestinoNoAsistio(evento.target.value)}
+          >
+            {DESTINOS_NO_ASISTIO.map((destino) => (
+              <option key={destino.valor} value={destino.valor}>{destino.texto}</option>
+            ))}
+          </select>
+          <div className="agenda-acciones">
+            <button type="button" className="boton-peligro" disabled={enviando} onClick={noAsistio}>
+              Marcar como no asistió
+            </button>
+          </div>
+        </div>
+      )}
+
+      {sePuedeCancelar && (
+        <div className="agenda-seccion">
+          {sePuedeDevolverSenia && (
+            <label className="agenda-casilla" htmlFor="devolverSenia">
+              <input
+                id="devolverSenia"
+                type="checkbox"
+                checked={devolverSenia}
+                onChange={(evento) => setDevolverSenia(evento.target.checked)}
+              />
+              Se le devolvió la seña a la clienta
+            </label>
+          )}
+          {tieneSenia && (
+            <p className="agenda-ayuda">
+              {sePuedeDevolverSenia
+                ? 'Se cancela con más de 24 horas: si no se marca, la seña pasa a saldo a favor de la clienta.'
+                : 'Se cancela con menos de 24 horas: la seña queda retenida.'}
+            </p>
+          )}
+          <div className="agenda-acciones">
+            <button type="button" className="boton-peligro" disabled={enviando} onClick={cancelar}>
+              Cancelar turno
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="agenda-acciones">
-        {sePuedeCancelar && (
-          <button type="button" className="boton-peligro" disabled={enviando} onClick={cancelar}>
-            Cancelar turno
-          </button>
-        )}
         <button type="button" className="boton-secundario" onClick={alCerrar}>
           Cerrar
         </button>
       </div>
     </section>
+  );
+}
+
+## src\components\TarjetaDato.jsx <a id="TarjetaDato_jsx"></a>
+
+### Dependencies
+
+- `./Panel.css`
+
+import './Panel.css';
+
+/** Tarjeta con un título chico, un valor grande y, si hay, una línea de detalle abajo. */
+export default function TarjetaDato({ titulo, valor, detalle }) {
+  return (
+    <div className="panel-tarjeta">
+      <span className="dato-titulo">{titulo}</span>
+      <strong className="dato-valor">{valor}</strong>
+      {detalle && <span className="dato-detalle">{detalle}</span>}
+    </div>
   );
 }
 
@@ -4599,6 +5008,248 @@ export default function TurnoFormulario({
         </button>
       </div>
     </form>
+  );
+}
+## src\hooks\useCarga.js <a id="useCarga_js"></a>
+
+### Dependencies
+
+- `react`
+
+import { useEffect, useState } from 'react';
+
+/**
+ * Ejecuta una función asíncrona al montar el componente y devuelve su resultado.
+ * `cargar` tiene que ser estable (definida fuera del componente), si no se vuelve a pedir en cada render.
+ *
+ * @template T
+ * @param {() => Promise<T>} cargar
+ * @returns {{ datos: T | null, error: string }} datos es null mientras carga o si falló
+ */
+export function useCarga(cargar) {
+  const [estado, setEstado] = useState({ datos: null, error: '' });
+
+  useEffect(() => {
+    let activo = true;
+    cargar()
+      .then((datos) => {
+        if (activo) setEstado({ datos, error: '' });
+      })
+      .catch((error) => {
+        if (activo) {
+          setEstado({ datos: null, error: error instanceof Error ? error.message : 'No se pudo cargar.' });
+        }
+      });
+    return () => {
+      activo = false;
+    };
+  }, [cargar]);
+
+  return estado;
+}
+
+## src\pages\Servicios.jsx <a id="Servicios_jsx"></a>
+
+### Dependencies
+
+- `react`
+- `react-router-dom`
+- `../api/servicio`
+- `./Materiales.css`
+
+import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { eliminarServicio, listarServicios } from '../api/servicio';
+import './Materiales.css';
+
+const formatoPrecio = new Intl.NumberFormat('es-UY', { style: 'currency', currency: 'UYU' });
+
+function mensajeDe(error) {
+  return error instanceof Error ? error.message : 'Ocurrió un error inesperado.';
+}
+
+//junta los nombres de una lista en un texto, o un guion si está vacía
+function nombresDe(lista, campo) {
+  return lista.length === 0 ? '—' : lista.map((item) => item[campo]).join(', ');
+}
+
+export default function Servicios() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  //null = todavía cargando la lista
+  const [servicios, setServicios] = useState(null);
+  const [errorCarga, setErrorCarga] = useState('');
+  const [busqueda, setBusqueda] = useState('');
+  //si se llegó desde el formulario, trae el mensaje de éxito en el estado de la navegación
+  const [mensajeOk, setMensajeOk] = useState(location.state?.mensajeOk ?? '');
+  const [mensajeError, setMensajeError] = useState('');
+  //id del servicio que está pidiendo confirmación para eliminar
+  const [confirmandoId, setConfirmandoId] = useState(null);
+  const [eliminando, setEliminando] = useState(false);
+
+  //El mensaje ya se copió al estado local: se saca del historial para que no reaparezca al recargar
+  useEffect(() => {
+    if (location.state?.mensajeOk) navigate(location.pathname, { replace: true, state: null });
+  }, [location, navigate]);
+
+  //lista que se carga al abrir la pantalla
+  useEffect(() => {
+    let activo = true;
+    listarServicios()
+      .then((lista) => {
+        if (activo) setServicios(lista);
+      })
+      .catch((error) => {
+        if (activo) setErrorCarga(mensajeDe(error));
+      });
+    return () => {
+      activo = false;
+    };
+  }, []);
+
+  async function recargar() {
+    try {
+      setServicios(await listarServicios());
+      setErrorCarga('');
+    } catch (error) {
+      setErrorCarga(mensajeDe(error));
+    }
+  }
+
+  async function alEliminar(servicio) {
+    setMensajeOk('');
+    setMensajeError('');
+    setEliminando(true);
+    try {
+      await eliminarServicio(servicio.id);
+      setConfirmandoId(null);
+      setMensajeOk(`Servicio "${servicio.nombre}" eliminado.`);
+      await recargar();
+    } catch (error) {
+      setMensajeError(mensajeDe(error));
+    } finally {
+      setEliminando(false);
+    }
+  }
+
+  function abrirFormulario(servicio) {
+    navigate(servicio ? `/servicios/${servicio.id}/editar` : '/servicios/nuevo');
+  }
+
+  const texto = busqueda.trim().toLowerCase();
+  const visibles = (servicios ?? []).filter(
+    (servicio) => texto === '' || servicio.nombre.toLowerCase().includes(texto),
+  );
+
+  return (
+    <main className="materiales">
+      <div className="materiales-encabezado">
+        <h1>Servicios</h1>
+        <button type="button" onClick={() => abrirFormulario(null)}>
+          Nuevo servicio
+        </button>
+      </div>
+
+      {mensajeOk && <p className="mensaje mensaje-ok" role="status">{mensajeOk}</p>}
+      {mensajeError && <p className="mensaje mensaje-error" role="alert">{mensajeError}</p>}
+
+      {errorCarga && (
+        <p className="mensaje mensaje-error" role="alert">
+          {errorCarga}{' '}
+          <button type="button" className="enlace" onClick={recargar}>
+            Reintentar
+          </button>
+        </p>
+      )}
+
+      {servicios === null && !errorCarga && <p>Cargando servicios…</p>}
+
+      {servicios !== null && (
+        <>
+          <div className="materiales-filtros">
+            <input
+              type="search"
+              placeholder="Buscar por nombre"
+              aria-label="Buscar por nombre"
+              value={busqueda}
+              onChange={(evento) => setBusqueda(evento.target.value)}
+            />
+          </div>
+
+          {servicios.length === 0 ? (
+            <p>Todavía no hay servicios cargados. Usá "Nuevo servicio" para agregar el primero.</p>
+          ) : visibles.length === 0 ? (
+            <p>No hay servicios que coincidan con la búsqueda.</p>
+          ) : (
+            <div className="tabla-contenedor">
+              <table className="tabla-materiales">
+                <thead>
+                  <tr>
+                    <th>Nombre</th>
+                    <th className="numero">Duración</th>
+                    <th className="numero">Precio base</th>
+                    <th>Esteticistas habilitadas</th>
+                    <th>Materiales</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visibles.map((servicio) => (
+                    <tr key={servicio.id}>
+                      <td>{servicio.nombre}</td>
+                      <td className="numero">{servicio.tiempoEstimado} min</td>
+                      <td className="numero">{formatoPrecio.format(servicio.precioBase)}</td>
+                      <td>{nombresDe(servicio.esteticistasHabilitadas, 'nombreCompleto')}</td>
+                      <td>{nombresDe(servicio.materiales, 'nombre')}</td>
+                      <td className="acciones">
+                        {confirmandoId === servicio.id ? (
+                          <>
+                            <span>¿Eliminar?</span>
+                            <button
+                              type="button"
+                              className="peligro"
+                              onClick={() => alEliminar(servicio)}
+                              disabled={eliminando}
+                            >
+                              {eliminando ? 'Eliminando…' : 'Sí, eliminar'}
+                            </button>
+                            <button
+                              type="button"
+                              className="secundario"
+                              onClick={() => setConfirmandoId(null)}
+                              disabled={eliminando}
+                            >
+                              No
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <button type="button" className="secundario" onClick={() => abrirFormulario(servicio)}>
+                              Modificar
+                            </button>
+                            <button
+                              type="button"
+                              className="peligro-suave"
+                              onClick={() => {
+                                setMensajeOk('');
+                                setMensajeError('');
+                                setConfirmandoId(servicio.id);
+                              }}
+                            >
+                              Eliminar
+                            </button>
+                          </>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
+      )}
+    </main>
   );
 }
 ## src\pages\Agenda.css <a id="Agenda_css"></a>
@@ -4907,6 +5558,98 @@ export default function TurnoFormulario({
   border: 1px solid #8a4fff;
   border-radius: 6px;
 }
+/* Bloques de acciones del detalle de un turno (pagos, inasistencia, cancelación) */
+.turno-detalle .agenda-seccion {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #ddd;
+}
+
+.turno-detalle h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+/* Colores por estado en el calendario (más específicos que .agenda .agenda-turno) */
+.agenda .agenda-turno.estado-sin-confirmar {
+  background: #fff4d6;
+  border-color: #d9a400;
+  color: #5c4500;
+}
+
+.agenda .agenda-turno.estado-confirmado {
+  background: #e3f6e8;
+  border-color: #2f9e55;
+  color: #14532d;
+}
+
+.agenda .agenda-turno.estado-realizado {
+  background: #e8ecf5;
+  border-color: #5b6b8c;
+  color: #2b3550;
+}
+
+.agenda .agenda-turno.estado-no-asistio {
+  background: #fdeaea;
+  border-color: #c0392b;
+  color: #7a1f16;
+}
+
+## src\App.css <a id="App_css"></a>
+
+.barra-sesion {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #ddd;
+}
+
+.barra-sesion .navegacion,
+.barra-sesion .usuario {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.barra-sesion button {
+  padding: 0.4rem 0.8rem;
+  border: 1px solid #8a4fff;
+  border-radius: 6px;
+  background: transparent;
+  color: #8a4fff;
+  cursor: pointer;
+}
+
+.contenido {
+  max-width: 420px;
+  margin: 3rem auto;
+  padding: 0 1rem;
+}
+
+.cargando {
+  text-align: center;
+  margin-top: 3rem;
+}
+
+/* Barra superior: botón del menú y logo a la izquierda */
+.barra-sesion .barra-izquierda {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.barra-sesion .boton-hamburguesa {
+  padding: 0.3rem 0.7rem;
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.logo-barra {
+  display: block;
+}
 ## CONVENCIONES.md <a id="CONVENCIONES_md"></a>
 
 # Convenciones del proyecto (front-end)
@@ -4973,302 +5716,35 @@ Una tarea está terminada cuando:
 - [ ] El PR fue aprobado por la otra integrante y mergeado con *squash*.
 - [ ] La tarea en Jira está actualizada, con las horas registradas.
 
-## src\App.css <a id="App_css"></a>
-
-.barra-sesion {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  flex-wrap: wrap;
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid #ddd;
-}
-
-.barra-sesion .navegacion,
-.barra-sesion .usuario {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.barra-sesion button {
-  padding: 0.4rem 0.8rem;
-  border: 1px solid #8a4fff;
-  border-radius: 6px;
-  background: transparent;
-  color: #8a4fff;
-  cursor: pointer;
-}
-
-.contenido {
-  max-width: 420px;
-  margin: 3rem auto;
-  padding: 0 1rem;
-}
-
-.cargando {
-  text-align: center;
-  margin-top: 3rem;
-}
-
-/* Barra superior: botón del menú y logo a la izquierda */
-.barra-sesion .barra-izquierda {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.barra-sesion .boton-hamburguesa {
-  padding: 0.3rem 0.7rem;
-  font-size: 1.3rem;
-  line-height: 1;
-}
-
-.logo-barra {
-  display: block;
-}
-## src\api\turnos.js <a id="turnos_js"></a>
+## index.html <a id="index_html"></a>
 
 ### Dependencies
 
-- `./cliente`
-- `./listas`
+- `/src/main.jsx`
 
-import { getJson, postFormulario, putFormulario } from './cliente';
-import { aLista } from './listas';
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>kinastudio-frontend</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
 
-const RUTA = '/agenda/turnos';
+## src\index.css <a id="index_css"></a>
 
-// Estados del back: SIN_CONFIRMAR, CONFIRMADO, REALIZADO, NO_ASISTIO y CANCELADO.
-// Solo un turno cancelado deja libre a la esteticista (igual que la regla de solapamiento del back).
-export const ESTADOS_QUE_LIBERAN = ['CANCELADO'];
-// El back solo deja modificar o cancelar turnos en estos estados
-export const ESTADOS_EDITABLES = ['SIN_CONFIRMAR', 'CONFIRMADO'];
-
-// Por ahora un turno tiene que terminar a las 23:00 como máximo (igual que el back; horario a definir con Camila)
-export const HORA_LIMITE = '23:00';
-
-/** Pasa 'HH:mm' a minutos desde las 00:00. */
-export function aMinutos(hora) {
-  const [h, m] = hora.split(':').map(Number);
-  return h * 60 + m;
+:root {
+  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
 }
 
-export const HORA_LIMITE_MINUTOS = aMinutos(HORA_LIMITE);
-
-/** El back manda la hora como 'HH:mm:ss'; en el front se usa 'HH:mm'. */
-function recortarHora(hora) {
-  return hora ? String(hora).slice(0, 5) : '';
-}
-
-/** Convierte un TurnoDto del back en el turno que usa el front. */
-export function normalizarTurno(t) {
-  const hora = recortarHora(t.hora);
-  const horaFin = recortarHora(t.horaFin);
-  const duracionMin = hora && horaFin ? Math.max(aMinutos(horaFin) - aMinutos(hora), 0) : 0;
-
-  return {
-    id: t.id,
-    fecha: t.fecha,
-    hora,
-    horaFin,
-    duracionMin,
-    estado: t.estado,
-    destinoSenia: t.destinoSenia ?? null,
-    fechaVencimientoSenia: t.fechaVencimientoSenia ?? null,
-    esteticistaId: t.idEsteticista,
-    esteticistaNombre: t.nombreEsteticista ?? '',
-    servicioId: t.idServicio,
-    servicioNombre: t.nombreServicio ?? '',
-    clienteId: t.idCliente ?? null,
-    clienteNombre: t.nombreCliente ?? '',
-    telefono: t.telefonoCliente ?? '',
-    mail: t.mailCliente ?? '',
-    precioFinal: t.precioFinal,
-  };
-}
-
-/** Dos intervalos se pisan si uno empieza antes de que termine el otro. */
-function sePisan(a, b) {
-  const inicioA = aMinutos(a.hora);
-  const inicioB = aMinutos(b.hora);
-  return inicioA < inicioB + b.duracionMin && inicioB < inicioA + a.duracionMin;
-}
-
-/**
- * De las esteticistas habilitadas para el servicio, devuelve las que están libres en ese horario.
- * Una esteticista no está libre si tiene un turno que se pisa o un horario bloqueado (bloqueos, con la misma forma que un turno).
- * Es una ayuda para no ofrecer horarios ocupados: el que decide es el back.
- * Si la lista viene vacía no se puede agendar ese turno.
- *
- * @param {{ servicio: { esteticistasHabilitadas: Array<{ id: number }> }, turnos: Array, bloqueos?: Array, fecha: string, hora: string, duracionMin: number }} datos
- */
-export function esteticistasLibres({ servicio, turnos, bloqueos = [], fecha, hora, duracionMin }) {
-  return servicio.esteticistasHabilitadas.filter(
-    (esteticista) =>
-      !turnos.some(
-        (t) =>
-          t.esteticistaId === esteticista.id &&
-          t.fecha === fecha &&
-          !ESTADOS_QUE_LIBERAN.includes(t.estado) &&
-          sePisan(t, { hora, duracionMin }),
-      ) &&
-      !bloqueos.some(
-        (b) => b.esteticistaId === esteticista.id && b.fecha === fecha && sePisan(b, { hora, duracionMin }),
-      ),
-  );
-}
-
-/**
- * Devuelve los turnos entre dos fechas ('YYYY-MM-DD', ambas incluidas), ordenados por fecha y hora.
- * Una esteticista solo recibe los suyos.
- *
- * @returns {Promise<Array<ReturnType<typeof normalizarTurno>>>}
- */
-export async function listarTurnos(desde, hasta) {
-  const parametros = new URLSearchParams({ desde, hasta });
-  const respuesta = await getJson(`${RUTA}?${parametros}`);
-  return aLista(respuesta, 'listarTurnos').map(normalizarTurno);
-}
-
-/**
- * Crea un turno. La clienta se busca por teléfono; si no existe el back la crea con el nombre y el mail.
- * duracionMin es opcional: sin ella el back usa la del servicio.
- *
- * @param {{ idServicio: number, idEsteticista: number, fecha: string, hora: string, duracionMin: number, nombreCliente: string, telefonoCliente: string, mailCliente: string }} datos
- */
-export function crearTurno(datos) {
-  return postFormulario(`${RUTA}/crear`, datos);
-}
-
-/**
- * Modifica un turno (fecha, hora, esteticista, servicio y, si se indica, la duración).
- *
- * @param {number} id
- * @param {{ idServicio: number, idEsteticista: number, fecha: string, hora: string, duracionMin?: number }} datos
- */
-export function modificarTurno(id, datos) {
-  return putFormulario(`${RUTA}/${id}`, datos);
-}
-
-/**
- * Cancela un turno. El back decide qué pasa con la seña según la anticipación:
- * devolverSenia solo se puede marcar si hay seña y se cancela con más de 24 horas.
- *
- * @param {number} id
- * @param {boolean} devolverSenia
- */
-export function cancelarTurno(id, devolverSenia = false) {
-  return putFormulario(`${RUTA}/${id}/cancelar`, { devolverSenia: String(devolverSenia) });
-}
-## src\pages\Clientes.css <a id="Clientes_css"></a>
-
-.clientes {
-  max-width: 800px;
-  margin: 3rem auto;
-  padding: 0 1rem;
-}
-
-.clientes-encabezado {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.clientes table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 1rem;
-}
-
-.clientes th,
-.clientes td {
-  text-align: left;
-  padding: 0.6rem;
-  border-bottom: 1px solid #ddd;
-}
-
-.clientes th {
-  color: #8a4fff;
-  font-weight: 600;
-}
-
-.clientes .acciones {
-  display: flex;
-  gap: 0.5rem;
-}
-
-/* Botones */
-.clientes button {
-  padding: 0.5rem 0.9rem;
-  font-size: 0.95rem;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.clientes .boton-principal {
-  border: none;
-  background: #8a4fff;
-  color: #fff;
-}
-
-.clientes .boton-secundario {
-  border: 1px solid #8a4fff;
-  background: transparent;
-  color: #8a4fff;
-}
-
-.clientes .boton-peligro {
-  border: 1px solid #b91c1c;
-  background: transparent;
-  color: #b91c1c;
-}
-
-.clientes button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.clientes button.enlace {
-  padding: 0;
-  border: none;
-  background: none;
-  color: #8a4fff;
-  text-decoration: underline;
-}
-
-/* Formulario de registrar / modificar */
-.formulario-cliente {
-  max-width: 420px;
-}
-
-.formulario-cliente form {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.formulario-cliente label {
-  font-weight: 600;
-  margin-top: 0.5rem;
-}
-
-.formulario-cliente input,
-.formulario-cliente textarea {
-  padding: 0.6rem;
-  font-size: 1rem;
-  font-family: inherit;
-  border: 1px solid #999;
-  border-radius: 6px;
-}
-
-.formulario-cliente .boton-principal {
-  margin-top: 1rem;
-  padding: 0.7rem;
-  font-size: 1rem;
+body {
+  margin: 0;
 }
 
 ## src\pages\Login.css <a id="Login_css"></a>
@@ -5341,319 +5817,6 @@ export function cancelarTurno(id, devolverSenia = false) {
   background: #e3f6e8;
   color: #14532d;
 }
-## src\index.css <a id="index_css"></a>
-
-:root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-}
-
-body {
-  margin: 0;
-}
-
-## index.html <a id="index_html"></a>
-
-### Dependencies
-
-- `/src/main.jsx`
-
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>kinastudio-frontend</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
-</html>
-
-## src\pages\Materiales.css <a id="Materiales_css"></a>
-
-.materiales {
-  max-width: 1000px;
-  margin: 2rem auto;
-  padding: 0 1rem;
-}
-
-.materiales-encabezado {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.materiales button {
-  padding: 0.5rem 0.9rem;
-  font-size: 0.95rem;
-  border: none;
-  border-radius: 6px;
-  background: #8a4fff;
-  color: #fff;
-  cursor: pointer;
-}
-
-.materiales button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.materiales button.secundario {
-  background: transparent;
-  border: 1px solid #8a4fff;
-  color: #8a4fff;
-}
-
-.materiales button.peligro {
-  background: #b91c1c;
-}
-
-.materiales button.peligro-suave {
-  background: transparent;
-  border: 1px solid #b91c1c;
-  color: #b91c1c;
-}
-
-.materiales button.enlace {
-  padding: 0;
-  background: none;
-  color: inherit;
-  text-decoration: underline;
-}
-
-.materiales-filtros {
-  display: flex;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  margin: 1rem 0;
-}
-
-.materiales-filtros input,
-.materiales-filtros select {
-  padding: 0.5rem;
-  font-size: 0.95rem;
-  border: 1px solid #999;
-  border-radius: 6px;
-}
-
-.materiales-filtros input {
-  flex: 1;
-  min-width: 220px;
-}
-
-.tabla-contenedor {
-  overflow-x: auto;
-}
-
-.tabla-materiales {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.tabla-materiales th,
-.tabla-materiales td {
-  padding: 0.6rem 0.7rem;
-  border-bottom: 1px solid #ddd;
-  text-align: left;
-  vertical-align: middle;
-}
-
-.tabla-materiales .numero {
-  text-align: right;
-  white-space: nowrap;
-}
-
-.tabla-materiales .acciones {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-  white-space: nowrap;
-}
-
-.estado {
-  display: inline-block;
-  padding: 0.15rem 0.55rem;
-  border-radius: 999px;
-  font-size: 0.85rem;
-  white-space: nowrap;
-}
-
-.estado-ok {
-  background: #e3f6e8;
-  color: #14532d;
-}
-
-.estado-bajo {
-  background: #fff3cd;
-  color: #7a5200;
-}
-
-.estado-sin {
-  background: #fde4e4;
-  color: #7f1d1d;
-}
-
-.materiales .mensaje {
-  margin-top: 1rem;
-  padding: 0.7rem;
-  border-radius: 6px;
-}
-
-.materiales .mensaje-ok {
-  background: #e3f6e8;
-  color: #14532d;
-}
-
-.materiales .mensaje-error {
-  background: #fde4e4;
-  color: #7f1d1d;
-}
-
-/* Formulario de alta y modificación */
-.materiales-formulario {
-  max-width: 420px;
-  margin-top: 3rem;
-}
-
-.materiales-formulario form {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.materiales-formulario label {
-  font-weight: 600;
-  margin-top: 0.5rem;
-}
-
-.materiales-formulario input,
-.materiales-formulario select {
-  padding: 0.6rem;
-  font-size: 1rem;
-  border: 1px solid #999;
-  border-radius: 6px;
-}
-
-.materiales-formulario small {
-  color: #666;
-}
-
-.botones-formulario {
-  display: flex;
-  gap: 0.75rem;
-  margin-top: 1rem;
-}
-
-.botones-formulario button {
-  flex: 1;
-  padding: 0.7rem;
-  font-size: 1rem;
-}
-## src\components\MenuLateral.css <a id="MenuLateral_css"></a>
-
-.logo {
-  display: block;
-  height: 36px;
-  width: auto;
-}
-
-.menu-fondo {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  background: rgba(20, 10, 40, 0.45);
-  animation: menu-fondo-entra 0.2s ease-out;
-}
-
-.menu-lateral {
-  position: fixed;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 50;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  width: min(300px, 85vw);
-  padding: 1rem;
-  background: #fff;
-  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.18);
-  overflow-y: auto;
-  animation: menu-entra 0.22s ease-out;
-}
-
-.menu-lateral-cabecera {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid #ece5fb;
-}
-
-.menu-lateral .menu-lateral-cerrar {
-  padding: 0.3rem 0.6rem;
-  border: 1px solid #8a4fff;
-  border-radius: 6px;
-  background: transparent;
-  color: #8a4fff;
-  font-size: 1rem;
-  cursor: pointer;
-}
-
-.menu-lateral nav {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-}
-
-.menu-lateral nav a {
-  padding: 0.7rem 0.9rem;
-  border-radius: 8px;
-  color: #2a1a5e;
-  text-decoration: none;
-}
-
-.menu-lateral nav a:hover {
-  background: #f1eaff;
-}
-
-.menu-lateral nav a.activo {
-  background: #8a4fff;
-  color: #fff;
-}
-
-@keyframes menu-entra {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-
-@keyframes menu-fondo-entra {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .menu-lateral,
-  .menu-fondo {
-    animation: none;
-  }
-}
-
 ## src\components\Panel.css <a id="Panel_css"></a>
 
 /* Estilos compartidos de los componentes de los paneles (admin y esteticista) */
@@ -5861,6 +6024,346 @@ body {
   margin: 2rem auto 0;
   padding: 0 1rem;
 }
+## src\components\MenuLateral.css <a id="MenuLateral_css"></a>
+
+.logo {
+  display: block;
+  height: 36px;
+  width: auto;
+}
+
+.menu-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(20, 10, 40, 0.45);
+  animation: menu-fondo-entra 0.2s ease-out;
+}
+
+.menu-lateral {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: min(300px, 85vw);
+  padding: 1rem;
+  background: #fff;
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.18);
+  overflow-y: auto;
+  animation: menu-entra 0.22s ease-out;
+}
+
+.menu-lateral-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #ece5fb;
+}
+
+.menu-lateral .menu-lateral-cerrar {
+  padding: 0.3rem 0.6rem;
+  border: 1px solid #8a4fff;
+  border-radius: 6px;
+  background: transparent;
+  color: #8a4fff;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.menu-lateral nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.menu-lateral nav a {
+  padding: 0.7rem 0.9rem;
+  border-radius: 8px;
+  color: #2a1a5e;
+  text-decoration: none;
+}
+
+.menu-lateral nav a:hover {
+  background: #f1eaff;
+}
+
+.menu-lateral nav a.activo {
+  background: #8a4fff;
+  color: #fff;
+}
+
+@keyframes menu-entra {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes menu-fondo-entra {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-lateral,
+  .menu-fondo {
+    animation: none;
+  }
+}
+
+## src\pages\RegistroEsteticista.css <a id="RegistroEsteticista_css"></a>
+
+.registro {
+  max-width: 420px;
+  margin: 3rem auto;
+  padding: 0 1rem;
+}
+
+.registro form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.registro label {
+  font-weight: 600;
+  margin-top: 0.5rem;
+}
+
+.registro input {
+  padding: 0.6rem;
+  font-size: 1rem;
+  border: 1px solid #999;
+  border-radius: 6px;
+}
+
+.registro button {
+  margin-top: 1rem;
+  padding: 0.7rem;
+  font-size: 1rem;
+  border: none;
+  border-radius: 6px;
+  background: #8a4fff;
+  color: #fff;
+  cursor: pointer;
+}
+
+.registro button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.mensaje {
+  margin-top: 1rem;
+  padding: 0.7rem;
+  border-radius: 6px;
+}
+
+.mensaje-ok {
+  background: #e3f6e8;
+  color: #14532d;
+}
+
+.mensaje-error {
+  background: #fde4e4;
+  color: #7f1d1d;
+}
+
+## src\pages\Materiales.css <a id="Materiales_css"></a>
+
+.materiales {
+  max-width: 1000px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.materiales-encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.materiales button {
+  padding: 0.5rem 0.9rem;
+  font-size: 0.95rem;
+  border: none;
+  border-radius: 6px;
+  background: #8a4fff;
+  color: #fff;
+  cursor: pointer;
+}
+
+.materiales button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.materiales button.secundario {
+  background: transparent;
+  border: 1px solid #8a4fff;
+  color: #8a4fff;
+}
+
+.materiales button.peligro {
+  background: #b91c1c;
+}
+
+.materiales button.peligro-suave {
+  background: transparent;
+  border: 1px solid #b91c1c;
+  color: #b91c1c;
+}
+
+.materiales button.enlace {
+  padding: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+}
+
+.materiales-filtros {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin: 1rem 0;
+}
+
+.materiales-filtros input,
+.materiales-filtros select {
+  padding: 0.5rem;
+  font-size: 0.95rem;
+  border: 1px solid #999;
+  border-radius: 6px;
+}
+
+.materiales-filtros input {
+  flex: 1;
+  min-width: 220px;
+}
+
+.tabla-contenedor {
+  overflow-x: auto;
+}
+
+.tabla-materiales {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabla-materiales th,
+.tabla-materiales td {
+  padding: 0.6rem 0.7rem;
+  border-bottom: 1px solid #ddd;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.tabla-materiales .numero {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tabla-materiales .acciones {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  white-space: nowrap;
+}
+
+.estado {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.estado-ok {
+  background: #e3f6e8;
+  color: #14532d;
+}
+
+.estado-bajo {
+  background: #fff3cd;
+  color: #7a5200;
+}
+
+.estado-sin {
+  background: #fde4e4;
+  color: #7f1d1d;
+}
+
+.materiales .mensaje {
+  margin-top: 1rem;
+  padding: 0.7rem;
+  border-radius: 6px;
+}
+
+.materiales .mensaje-ok {
+  background: #e3f6e8;
+  color: #14532d;
+}
+
+.materiales .mensaje-error {
+  background: #fde4e4;
+  color: #7f1d1d;
+}
+
+/* Formulario de alta y modificación */
+.materiales-formulario {
+  max-width: 420px;
+  margin-top: 3rem;
+}
+
+.materiales-formulario form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.materiales-formulario label {
+  font-weight: 600;
+  margin-top: 0.5rem;
+}
+
+.materiales-formulario input,
+.materiales-formulario select {
+  padding: 0.6rem;
+  font-size: 1rem;
+  border: 1px solid #999;
+  border-radius: 6px;
+}
+
+.materiales-formulario small {
+  color: #666;
+}
+
+.botones-formulario {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.botones-formulario button {
+  flex: 1;
+  padding: 0.7rem;
+  font-size: 1rem;
+}
 ## src\pages\Perfil.css <a id="Perfil_css"></a>
 
 .perfil {
@@ -5923,64 +6426,6 @@ body {
   border: 1px solid #8a4fff;
 }
 
-## src\pages\RegistroEsteticista.css <a id="RegistroEsteticista_css"></a>
-
-.registro {
-  max-width: 420px;
-  margin: 3rem auto;
-  padding: 0 1rem;
-}
-
-.registro form {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.registro label {
-  font-weight: 600;
-  margin-top: 0.5rem;
-}
-
-.registro input {
-  padding: 0.6rem;
-  font-size: 1rem;
-  border: 1px solid #999;
-  border-radius: 6px;
-}
-
-.registro button {
-  margin-top: 1rem;
-  padding: 0.7rem;
-  font-size: 1rem;
-  border: none;
-  border-radius: 6px;
-  background: #8a4fff;
-  color: #fff;
-  cursor: pointer;
-}
-
-.registro button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.mensaje {
-  margin-top: 1rem;
-  padding: 0.7rem;
-  border-radius: 6px;
-}
-
-.mensaje-ok {
-  background: #e3f6e8;
-  color: #14532d;
-}
-
-.mensaje-error {
-  background: #fde4e4;
-  color: #7f1d1d;
-}
-
 ## src\pages\PanelAdmin.css <a id="PanelAdmin_css"></a>
 
 .panel-admin {
@@ -6005,72 +6450,73 @@ Below is a visualization of file dependencies in the codebase:
 
 ```mermaid
 graph LR
-  F1_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend_package.json["package.json"]
-  F2_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\.github\modernize\.runtime\agent-hooks_.gitignore[".gitignore"]
-  F3_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend_.gitignore[".gitignore"]
-  F4_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend_vite.config.js["vite.config.js"]
-  F5_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\pages_Agenda.jsx["Agenda.jsx"]
-  F6_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src_App.jsx["App.jsx"]
-  F7_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\api_acceso.js["acceso.js"]
-  F8_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\components_BarraSegmentada.jsx["BarraSegmentada.jsx"]
-  F9_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\components_BarrasHorizontales.jsx["BarrasHorizontales.jsx"]
-  F10_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend_README.md["README.md"]
-  F11_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\pages_Clientes.jsx["Clientes.jsx"]
-  F12_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\pages_BloqueoDetalle.jsx["BloqueoDetalle.jsx"]
-  F13_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\pages_BloqueoFormulario.jsx["BloqueoFormulario.jsx"]
-  F14_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\api_bloqueos.js["bloqueos.js"]
-  F15_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\pages_estados.js["estados.js"]
-  F16_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\api_esteticistas.js["esteticistas.js"]
-  F17_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\api_cliente.js["cliente.js"]
-  F18_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\api_clientes.js["clientes.js"]
-  F19_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend_eslint.config.js["eslint.config.js"]
-  F20_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\pages_FormularioCliente.jsx["FormularioCliente.jsx"]
-  F21_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\pages_fechas.js["fechas.js"]
-  F22_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\api_listas.js["listas.js"]
-  F23_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\pages_ListaClientes.jsx["ListaClientes.jsx"]
-  F24_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\components_Logo.jsx["Logo.jsx"]
-  F25_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\pages_Login.jsx["Login.jsx"]
-  F26_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\pages_Materiales.jsx["Materiales.jsx"]
-  F27_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\api_material.js["material.js"]
-  F28_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src_main.jsx["main.jsx"]
-  F29_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\pages_MaterialFormulario.jsx["MaterialFormulario.jsx"]
-  F30_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\pages_PanelAdmin.jsx["PanelAdmin.jsx"]
-  F31_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\pages_MaterialRuta.jsx["MaterialRuta.jsx"]
-  F32_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\pages_ModificarCliente.jsx["ModificarCliente.jsx"]
-  F33_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\components_MenuLateral.jsx["MenuLateral.jsx"]
-  F34_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\pages_PanelEsteticista.jsx["PanelEsteticista.jsx"]
-  F35_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\pages_RegistroCliente.jsx["RegistroCliente.jsx"]
-  F36_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\pages_RegistroEsteticista.jsx["RegistroEsteticista.jsx"]
-  F37_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\pages_Perfil.jsx["Perfil.jsx"]
-  F38_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\components_MensajeCarga.jsx["MensajeCarga.jsx"]
-  F39_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\components_Seccion.jsx["Seccion.jsx"]
-  F40_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\pages_resumenDeHoy.js["resumenDeHoy.js"]
-  F41_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\api_resumen.js["resumen.js"]
-  F42_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\pages_resumenDelMes.js["resumenDelMes.js"]
-  F43_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\components_TarjetaDato.jsx["TarjetaDato.jsx"]
-  F44_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\api_servicio.js["servicio.js"]
-  F45_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\pages_ServicioRuta.jsx["ServicioRuta.jsx"]
-  F46_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\pages_ServicioFormulario.jsx["ServicioFormulario.jsx"]
-  F47_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\pages_Servicios.jsx["Servicios.jsx"]
-  F48_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\hooks_useCarga.js["useCarga.js"]
-  F49_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\components_TarjetaHoy.jsx["TarjetaHoy.jsx"]
-  F50_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\pages_TurnoDetalle.jsx["TurnoDetalle.jsx"]
-  F51_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\pages_TurnoFormulario.jsx["TurnoFormulario.jsx"]
-  F52_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\pages_Agenda.css["Agenda.css"]
-  F53_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend_CONVENCIONES.md["CONVENCIONES.md"]
-  F54_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src_App.css["App.css"]
-  F55_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\api_turnos.js["turnos.js"]
-  F56_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\pages_Clientes.css["Clientes.css"]
-  F57_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\pages_Login.css["Login.css"]
-  F58_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src_index.css["index.css"]
-  F59_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend_index.html["index.html"]
-  F60_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\components_MenuLateral.css["MenuLateral.css"]
-  F61_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\pages_Materiales.css["Materiales.css"]
-  F62_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\pages_Perfil.css["Perfil.css"]
-  F63_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\components_Panel.css["Panel.css"]
-  F64_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\pages_PanelAdmin.css["PanelAdmin.css"]
-  F65_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend\src\pages_RegistroEsteticista.css["RegistroEsteticista.css"]
-  F4_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend_vite.config.js --> F4_c:\Users\nicol\Documentos\Tesis\kinaStudio-frontend_vite.config.js
+  F1_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\pages_DetalleCliente.jsx["DetalleCliente.jsx"]
+  F2_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\pages_ListaClientes.jsx["ListaClientes.jsx"]
+  F3_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src_App.jsx["App.jsx"]
+  F4_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\pages_Clientes.css["Clientes.css"]
+  F5_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\api_clientes.js["clientes.js"]
+  F6_c:\Users\emili\Documents\GitHub\kinaStudio-frontend_.gitignore[".gitignore"]
+  F7_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\api_turnos.js["turnos.js"]
+  F8_c:\Users\emili\Documents\GitHub\kinaStudio-frontend_package.json["package.json"]
+  F9_c:\Users\emili\Documents\GitHub\kinaStudio-frontend_vite.config.js["vite.config.js"]
+  F10_c:\Users\emili\Documents\GitHub\kinaStudio-frontend_README.md["README.md"]
+  F11_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\pages_Agenda.jsx["Agenda.jsx"]
+  F12_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\pages_BloqueoDetalle.jsx["BloqueoDetalle.jsx"]
+  F13_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\api_bloqueos.js["bloqueos.js"]
+  F14_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\pages_BloqueoFormulario.jsx["BloqueoFormulario.jsx"]
+  F15_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\pages_Clientes.jsx["Clientes.jsx"]
+  F16_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\api_acceso.js["acceso.js"]
+  F17_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\components_BarraSegmentada.jsx["BarraSegmentada.jsx"]
+  F18_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\components_BarrasHorizontales.jsx["BarrasHorizontales.jsx"]
+  F19_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\api_cliente.js["cliente.js"]
+  F20_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\pages_estados.js["estados.js"]
+  F21_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\pages_fechas.js["fechas.js"]
+  F22_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\api_esteticistas.js["esteticistas.js"]
+  F23_c:\Users\emili\Documents\GitHub\kinaStudio-frontend_eslint.config.js["eslint.config.js"]
+  F24_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src_main.jsx["main.jsx"]
+  F25_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\components_Logo.jsx["Logo.jsx"]
+  F26_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\pages_Login.jsx["Login.jsx"]
+  F27_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\pages_FormularioCliente.jsx["FormularioCliente.jsx"]
+  F28_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\api_material.js["material.js"]
+  F29_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\api_listas.js["listas.js"]
+  F30_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\pages_Materiales.jsx["Materiales.jsx"]
+  F31_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\pages_MaterialFormulario.jsx["MaterialFormulario.jsx"]
+  F32_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\components_MensajeCarga.jsx["MensajeCarga.jsx"]
+  F33_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\pages_MaterialRuta.jsx["MaterialRuta.jsx"]
+  F34_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\api_pagos.js["pagos.js"]
+  F35_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\pages_ModificarCliente.jsx["ModificarCliente.jsx"]
+  F36_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\pages_PanelAdmin.jsx["PanelAdmin.jsx"]
+  F37_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\components_MenuLateral.jsx["MenuLateral.jsx"]
+  F38_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\pages_Perfil.jsx["Perfil.jsx"]
+  F39_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\pages_PanelEsteticista.jsx["PanelEsteticista.jsx"]
+  F40_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\api_resumen.js["resumen.js"]
+  F41_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\components_Seccion.jsx["Seccion.jsx"]
+  F42_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\pages_RegistroEsteticista.jsx["RegistroEsteticista.jsx"]
+  F43_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\pages_ServicioFormulario.jsx["ServicioFormulario.jsx"]
+  F44_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\api_servicio.js["servicio.js"]
+  F45_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\pages_RegistroCliente.jsx["RegistroCliente.jsx"]
+  F46_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\pages_resumenDeHoy.js["resumenDeHoy.js"]
+  F47_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\pages_resumenDelMes.js["resumenDelMes.js"]
+  F48_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\pages_ServicioRuta.jsx["ServicioRuta.jsx"]
+  F49_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\components_TarjetaHoy.jsx["TarjetaHoy.jsx"]
+  F50_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\pages_TurnoDetalle.jsx["TurnoDetalle.jsx"]
+  F51_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\pages_TurnoFormulario.jsx["TurnoFormulario.jsx"]
+  F52_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\components_TarjetaDato.jsx["TarjetaDato.jsx"]
+  F53_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\hooks_useCarga.js["useCarga.js"]
+  F54_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src_App.css["App.css"]
+  F55_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\pages_Agenda.css["Agenda.css"]
+  F56_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\pages_Servicios.jsx["Servicios.jsx"]
+  F57_c:\Users\emili\Documents\GitHub\kinaStudio-frontend_CONVENCIONES.md["CONVENCIONES.md"]
+  F58_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src_index.css["index.css"]
+  F59_c:\Users\emili\Documents\GitHub\kinaStudio-frontend_index.html["index.html"]
+  F60_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\pages_Login.css["Login.css"]
+  F61_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\components_Panel.css["Panel.css"]
+  F62_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\components_MenuLateral.css["MenuLateral.css"]
+  F63_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\pages_RegistroEsteticista.css["RegistroEsteticista.css"]
+  F64_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\pages_Perfil.css["Perfil.css"]
+  F65_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\pages_Materiales.css["Materiales.css"]
+  F66_c:\Users\emili\Documents\GitHub\kinaStudio-frontend\src\pages_PanelAdmin.css["PanelAdmin.css"]
+  F9_c:\Users\emili\Documents\GitHub\kinaStudio-frontend_vite.config.js --> F9_c:\Users\emili\Documents\GitHub\kinaStudio-frontend_vite.config.js
 ```
 
 ### Class Relationships

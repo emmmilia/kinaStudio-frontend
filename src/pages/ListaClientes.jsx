@@ -66,6 +66,9 @@ export default function ListaClientes() {
                 <td>{c.telefono}</td>
                 <td>{c.email}</td>
                 <td className="acciones">
+                  <button type="button" className="boton-principal" onClick={() => navigate(`/clientes/${c.id}`)}>
+                    Ver
+                  </button>
                   <button type="button" className="boton-secundario" onClick={() => navigate(`/clientes/${c.id}/editar`)}>
                     Modificar
                   </button>

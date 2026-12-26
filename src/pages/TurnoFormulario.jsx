@@ -50,6 +50,7 @@ export default function TurnoFormulario({
     fecha,
     hora: horaInicial,
     duracionMin: servicios[0] ? String(servicios[0].tiempoEstimado) : '60',
+    precioFinal: servicios[0] ? String(servicios[0].precioBase) : '',
   });
   // Esteticista elegida (o la columna donde se hizo clic); si ya no está libre se usa la primera libre
   const [esteticistaElegida, setEsteticistaElegida] = useState(esteticistaInicial ?? null);
@@ -121,10 +122,11 @@ export default function TurnoFormulario({
   function alCambiarServicio(evento) {
     const elegido = servicios.find((s) => String(s.id) === evento.target.value);
     setCampos((anteriores) => ({
-      ...anteriores,
-      servicioId: evento.target.value,
-      duracionMin: String(elegido.tiempoEstimado),
-    }));
+    ...anteriores,
+    servicioId: evento.target.value,
+    duracionMin: String(elegido.tiempoEstimado),
+    precioFinal: String(elegido.precioBase),
+  }));
   }
 
   async function alEnviar(evento) {
@@ -237,6 +239,16 @@ export default function TurnoFormulario({
         min="1"
         step="1"
         value={campos.duracionMin}
+        onChange={alCambiar}
+        required
+      />
+
+      <label htmlFor="precioFinal">Precio final</label>
+      <input
+        id="precioFinal"
+        name="precioFinal"
+        type="number"
+        value={campos.precioFinal}
         onChange={alCambiar}
         required
       />
