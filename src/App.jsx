@@ -30,6 +30,7 @@ import RestablecerPassword from './pages/RestablecerPassword';
 import Logo from './components/Logo';
 import MenuLateral from './components/MenuLateral';
 import './App.css';
+import DetalleCliente from './pages/DetalleCliente';
 
 /*
 Ruta del enlace del mail de recuperación: /restablecer?token=...
@@ -199,6 +200,7 @@ export default function App() {
           <Route path="clientes" element={<Clientes />}>
             <Route index element={<ListaClientes />} />
             <Route path="nuevo" element={<RegistroCliente />} />
+            <Route path=":id" element={<DetalleCliente />} />
             <Route path=":id/editar" element={<ModificarCliente />} />
           </Route>
           <Route path="materiales" element={<Materiales />} />

@@ -50,6 +50,7 @@ export function normalizarTurno(t) {
     mail: t.mailCliente ?? '',
     precioFinal: t.precioFinal,
     montoPagado: Number(t.montoPagado ?? 0),
+    metodoPago: t.metodoPago ?? null,
   };
 }
 
@@ -115,7 +116,7 @@ export async function listarTurnos(desde, hasta) {
  * Crea un turno. La clienta se busca por teléfono; si no existe el back la crea con el nombre y el mail.
  * duracionMin es opcional: sin ella el back usa la del servicio.
  *
- * @param {{ idServicio: number, idEsteticista: number, fecha: string, hora: string, duracionMin: number, nombreCliente: string, telefonoCliente: string, mailCliente: string }} datos
+ * @param {{ idServicio: number, idEsteticista: number, fecha: string, hora: string, duracionMin: number, nombreCliente: string, telefonoCliente: string, mailCliente: string, metodoPago: string }} datos
  */
 export function crearTurno(datos) {
   return postFormulario(`${RUTA}/crear`, datos);
@@ -125,7 +126,7 @@ export function crearTurno(datos) {
  * Modifica un turno (fecha, hora, esteticista, servicio y, si se indica, la duración).
  *
  * @param {number} id
- * @param {{ idServicio: number, idEsteticista: number, fecha: string, hora: string, duracionMin?: number }} datos
+ * @param {{ idServicio: number, idEsteticista: number, fecha: string, hora: string, duracionMin?: number, metodoPago?: string }} datos
  */
 export function modificarTurno(id, datos) {
   return putFormulario(`${RUTA}/${id}`, datos);

@@ -7,6 +7,13 @@ export const METODOS_PAGO = [
   { valor: 'MERCADOPAGO', texto: 'Mercado Pago' },
 ];
 
+/** Texto para mostrar un método de pago. Incluye el saldo a favor, que no se elige a mano. */
+export function textoMetodoPago(valor) {
+  if (valor === 'SALDO_A_FAVOR') return 'Saldo a favor';
+  const metodo = METODOS_PAGO.find((m) => m.valor === valor);
+  return metodo ? metodo.texto : valor;
+}
+
 function dosDigitos(numero) {
   return String(numero).padStart(2, '0');
 }
