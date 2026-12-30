@@ -154,6 +154,7 @@ export default function TurnoFormulario({
         fecha: campos.fecha,
         hora: campos.hora,
         duracionMin,
+        precioFinal: campos.precioFinal,
         nombreCliente: campos.nombreCliente.trim(),
         telefonoCliente: campos.telefonoCliente.trim(),
         mailCliente: campos.mailCliente.trim(),
