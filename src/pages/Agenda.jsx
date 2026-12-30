@@ -27,7 +27,7 @@ const HORAS = Array.from({ length: 24 }, (_, i) => i);
  * Agenda del día: una columna por esteticista, con los turnos agendados, los horarios bloqueados y un panel para ver o crear turnos y bloqueos.
  * El administrador agenda, cancela y bloquea la agenda de cualquiera; una esteticista ve sus propios turnos y bloquea
  * o desbloquea solo su agenda (así lo define el back).
-  */
+ */
 export default function Agenda({ esAdmin = false }) {
   const [fecha, setFecha] = useState(hoy);
   const [turnos, setTurnos] = useState([]);
@@ -117,6 +117,13 @@ export default function Agenda({ esAdmin = false }) {
     setRecarga((n) => n + 1);
     setPanel(null);
     setMensajeOk('Turno agendado correctamente.');
+  }
+
+  function alModificarTurno(fechaDelTurno) {
+    // Si el turno se movió a otro día, la agenda salta a ese día y sigue mostrando su detalle
+    setFecha(fechaDelTurno);
+    setRecarga((n) => n + 1);
+    setMensajeOk('Turno modificado correctamente.');
   }
 
   const turnosDelDia = turnos.filter((t) => t.fecha === fecha && t.estado !== 'CANCELADO');
@@ -356,9 +363,11 @@ export default function Agenda({ esAdmin = false }) {
 
           {turnoSeleccionado && (
             <TurnoDetalle
-              key={turnoSeleccionado.id}      // línea nueva
+              key={turnoSeleccionado.id}
               turno={turnoSeleccionado}
-              esAdmin={esAdmin}               // antes: puedeCancelar={esAdmin}
+              esAdmin={esAdmin}
+              servicios={servicios}
+              alModificar={alModificarTurno}
               alCambiar={() => setRecarga((n) => n + 1)}
               alCerrar={() => setPanel(null)}
             />

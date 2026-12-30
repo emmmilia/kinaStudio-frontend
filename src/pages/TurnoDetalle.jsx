@@ -10,6 +10,7 @@ import {
 import { DESTINOS_NO_ASISTIO, claseEstado, textoDestinoSenia, textoEstado } from './estados';
 import { fechaLarga } from './fechas';
 import { METODOS_PAGO, registrarPago, textoMetodoPago } from '../api/pagos';
+import TurnoModificar from './TurnoModificar';
 
 const HORAS_PARA_DEVOLVER_SENIA = 24;
 
@@ -33,7 +34,8 @@ function mensajeDe(error) {
  * y cancelar el turno. Los cambios de estado los decide el back: acá solo se piden las acciones y se muestra el resultado
  * (la seña del 50% confirma el turno; con todo pagado y el turno ya empezado pasa a realizado).
  */
-export default function TurnoDetalle({ turno, esAdmin, alCambiar, alCerrar }) {
+export default function TurnoDetalle({ turno, esAdmin, servicios, alCambiar, alModificar, alCerrar }) {
+  const [modificando, setModificando] = useState(false);
   const [devolverSenia, setDevolverSenia] = useState(false);
   const [metodoPago, setMetodoPago] = useState(METODOS_PAGO[0].valor);
   // '' = todavía no se tocó el monto: se muestra el sugerido
@@ -60,6 +62,7 @@ export default function TurnoDetalle({ turno, esAdmin, alCambiar, alCerrar }) {
 
   const sePuedeMarcarNoAsistio = esAdmin && turno.estado === 'CONFIRMADO' && yaEmpezo && pendiente > 0;
   const sePuedeCancelar = esAdmin && ESTADOS_EDITABLES.includes(turno.estado);
+  const sePuedeModificar = esAdmin && ESTADOS_EDITABLES.includes(turno.estado);
   const tieneSenia = turno.montoPagado > 0;
   const conAnticipacion = inicio - ahora > HORAS_PARA_DEVOLVER_SENIA * 60 * 60 * 1000;
   const sePuedeDevolverSenia = tieneSenia && conAnticipacion;
@@ -111,6 +114,24 @@ export default function TurnoDetalle({ turno, esAdmin, alCambiar, alCerrar }) {
 
   function cancelar() {
     ejecutar(() => cancelarTurno(turno.id, sePuedeDevolverSenia && devolverSenia), 'Turno cancelado.');
+  }
+
+  if (modificando) {
+    return (
+      <TurnoModificar
+        turno={turno}
+        servicios={servicios}
+        alGuardar={(fechaDelTurno) => {
+          setModificando(false);
+          // El monto y los mensajes anteriores ya no corresponden al turno modificado
+          setMontoEditado('');
+          setMensajeOk('');
+          setMensajeError('');
+          alModificar(fechaDelTurno);
+        }}
+        alCancelar={() => setModificando(false)}
+      />
+    );
   }
 
   return (
@@ -179,6 +200,14 @@ export default function TurnoDetalle({ turno, esAdmin, alCambiar, alCerrar }) {
 
       {mensajeOk && <p className="mensaje mensaje-ok" role="status">{mensajeOk}</p>}
       {mensajeError && <p className="mensaje mensaje-error" role="alert">{mensajeError}</p>}
+
+      {sePuedeModificar && (
+        <div className="agenda-acciones">
+          <button type="button" className="boton-principal" disabled={enviando} onClick={() => setModificando(true)}>
+            Modificar turno
+          </button>
+        </div>
+      )}
 
       {esAdmin && seniaVencida && (
         <p className="agenda-ayuda">
